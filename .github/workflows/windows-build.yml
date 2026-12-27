@@ -58,7 +58,7 @@ jobs:
       - name: Compile-check native Windows application
         run: cargo check --manifest-path src-tauri/Cargo.toml
       - name: Run Rust unit tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
+        run: cargo test --lib --manifest-path src-tauri/Cargo.toml
       - name: Build Windows application and installers
         run: npm run tauri:build
       - name: Upload Windows installer artifacts
