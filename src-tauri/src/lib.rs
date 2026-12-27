@@ -44,6 +44,45 @@ fn settings_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(dir.join("settings.json"))
 }
 
+#[cfg(windows)]
+fn set_startup_registration(enabled: bool) -> Result<(), String> {
+    // Use only the current user's Run key. No service, scheduled task or machine-wide
+    // registry changes are created, and the setting can be reversed from GLASSCORE.
+    const RUN_KEY: &str = r"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    if enabled {
+        if cfg!(debug_assertions) {
+            return Err("Startup integration can only be enabled from an installed release build.".into());
+        }
+        let executable = std::env::current_exe().map_err(|e| format!("Could not locate GLASSCORE.exe: {e}"))?;
+        let value = format!("\\\"{}\\\"", executable.display());
+        let output = Command::new("reg.exe")
+            .arg("add").arg(RUN_KEY).arg("/v").arg("GLASSCORE")
+            .arg("/t").arg("REG_SZ").arg("/d").arg(value).arg("/f")
+            .output().map_err(|e| format!("Could not update the current-user startup entry: {e}"))?;
+        if !output.status.success() {
+            return Err(format!("Windows rejected the GLASSCORE startup entry: {}", String::from_utf8_lossy(&output.stderr).trim()));
+        }
+        Ok(())
+    } else {
+        let query = Command::new("reg.exe")
+            .arg("query").arg(RUN_KEY).arg("/v").arg("GLASSCORE")
+            .output().map_err(|e| format!("Could not inspect the GLASSCORE startup entry: {e}"))?;
+        if !query.status.success() { return Ok(()); }
+        let output = Command::new("reg.exe")
+            .arg("delete").arg(RUN_KEY).arg("/v").arg("GLASSCORE").arg("/f")
+            .output().map_err(|e| format!("Could not remove the GLASSCORE startup entry: {e}"))?;
+        if !output.status.success() {
+            return Err(format!("Windows could not remove the GLASSCORE startup entry: {}", String::from_utf8_lossy(&output.stderr).trim()));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(not(windows))]
+fn set_startup_registration(_enabled: bool) -> Result<(), String> {
+    Err("Automatic startup is supported only in the installed Windows application.".into())
+}
+
 
 const ALLOWED_LAUNCHER_SHORTCUTS: &[&str] = &["CTRL+ALT+SPACE", "CTRL+SHIFT+SPACE", "CTRL+ALT+L", "CTRL+SHIFT+L"];
 
@@ -94,8 +133,17 @@ fn save_settings(app: tauri::AppHandle, state: State<'_, SettingsState>, setting
     }
     let path = settings_path(&app)?;
     let json = serde_json::to_string_pretty(&settings).map_err(|e| e.to_string())?;
-    fs::write(path, json).map_err(|e| e.to_string())?;
-    *state.0.lock().map_err(|e| e.to_string())? = settings;
+    let mut current = state.0.lock().map_err(|e| e.to_string())?;
+    let previous = current.clone();
+    let startup_changed = previous.launch_on_startup != settings.launch_on_startup;
+    if startup_changed {
+        set_startup_registration(settings.launch_on_startup)?;
+    }
+    if let Err(error) = fs::write(path, json) {
+        if startup_changed { let _ = set_startup_registration(previous.launch_on_startup); }
+        return Err(format!("Could not save GLASSCORE settings: {error}"));
+    }
+    *current = settings;
     Ok(())
 }
 
@@ -485,6 +533,11 @@ pub fn run() {
             let settings = fs::read_to_string(path).ok()
                 .and_then(|raw| serde_json::from_str::<AppSettings>(&raw).ok())
                 .unwrap_or_default();
+            if settings.launch_on_startup {
+                if let Err(error) = set_startup_registration(true) {
+                    eprintln!("GLASSCORE startup registration could not be restored: {error}");
+                }
+            }
             let mut system = System::new_all();
             system.refresh_all();
             app.manage(SettingsState(Mutex::new(settings)));
