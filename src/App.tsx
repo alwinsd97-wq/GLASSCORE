@@ -57,7 +57,7 @@ const modules: Module[] = [
 ];
 const isDesktop = () => '__TAURI_INTERNALS__' in window;
 
-function App() {
+function MainApp() {
   const [active, setActive] = useState('overview');
   const [settings, setSettings] = useState<Settings>(defaults);
   const [query, setQuery] = useState('');
@@ -354,8 +354,6 @@ function App() {
   const focusTimeLabel = `${String(Math.floor(focusSeconds / 60)).padStart(2, '0')}:${String(focusSeconds % 60).padStart(2, '0')}`;
   const memoryPercent = snapshot && snapshot.memory_total_mb > 0 ? (snapshot.memory_used_mb / snapshot.memory_total_mb) * 100 : 0;
 
-  if (window.location.hash === '#desktop-widgets') return <DesktopWidgetOverlay />;
-
   return (
     <div data-skin={skin} className={`app-shell ${settings.low_power_mode ? 'low-power' : ''} ${!settings.glass_effects ? 'no-glass' : ''} ${launcherFocusMode && active === 'launcher' ? 'launcher-focus-mode' : ''}`} style={{ '--cyan': accents.find((a) => a.id === settings.accent_color)?.hex ?? '#66e8ff' } as CSSProperties}>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
@@ -443,5 +441,9 @@ function SettingToggle({ title, description, enabled, onChange }: { title: strin
   return <div className="setting-row"><div><strong>{title}</strong><p>{description}</p></div><button className={`switch ${enabled ? 'on' : ''}`} role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}><span/></button></div>;
 }
 function SaveStatus({ saved }: { saved: boolean }) { return <p className="save-status" aria-live="polite">{saved ? '✓ Preferences saved locally' : 'Changes save automatically'}</p>; }
+
+function App() {
+  return window.location.hash === '#desktop-widgets' ? <DesktopWidgetOverlay /> : <MainApp />;
+}
 
 export default App;
