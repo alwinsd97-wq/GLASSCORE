@@ -1,3 +1,10 @@
+## Unreleased — Animated wallpaper integration
+
+- Added optional animated wallpaper selection and playback controls through Lively's documented command-line interface.
+- Added local media extension validation and safe process invocation without shell command interpolation.
+- Kept Lively as a separate dependency; GLASSCORE does not bundle or copy its source or assets.
+- Left fullscreen and battery-aware playback rules under Lively's control rather than forcing continuous playback on low-power hardware.
+
 ## Unreleased — Floating widgets and startup integration
 
 - Added a separate always-on-top floating widget window for clock, date and system telemetry, with an independent close control and a lightweight five-second refresh cadence.
