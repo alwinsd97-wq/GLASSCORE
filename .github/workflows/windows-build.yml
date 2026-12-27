@@ -42,7 +42,7 @@ jobs:
             throw "The source archive did not contain package.json at its root."
           }
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Install stable Rust
@@ -58,7 +58,7 @@ jobs:
       - name: Build Windows application and installers
         run: npm run tauri:build
       - name: Upload Windows installer artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: GLASSCORE-Windows-${{ github.sha }}
           path: src-tauri/target/release/bundle/
