@@ -1,3 +1,11 @@
+## Unreleased — Floating widgets and startup integration
+
+- Added a separate always-on-top floating widget window for clock, date and system telemetry, with an independent close control and a lightweight five-second refresh cadence.
+- Added explicit Tauri capability grants for creating and focusing the widget window.
+- Added an optional per-user Windows sign-in startup entry using the current-user Run key only; disabling the setting removes only GLASSCORE's own entry.
+- Prevented failed native preference writes from leaving the UI showing an unsaved setting as enabled.
+- Updated documentation to distinguish implemented floating widgets and startup support from future animated wallpaper work.
+
 ## Unreleased — Windows shell and build reliability
 
 - Fixed the Windows CI checkout incompatibility with this repository's SHA-256 Git object format by downloading the source archive through GitHub's API.
