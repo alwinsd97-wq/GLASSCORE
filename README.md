@@ -18,6 +18,7 @@ The application source is in this repository:
 - Desktop dashboard and system telemetry.
 - Eight appearance profiles and configurable accents.
 - Static wallpaper selection and apply.
+- Optional animated wallpaper selection and playback controls through the official Lively command-line interface; Lively must be installed separately.
 - In-app widget panels plus a separate always-on-top floating desktop widget window, local calendar and clock.
 - Power Launcher with local shortcut discovery, favourites, recents and global hotkey.
 - Native window enumeration and layout presets, including remembered layouts.
@@ -27,7 +28,7 @@ The application source is in this repository:
 - Optional per-user Windows sign-in startup registration, reversible from settings and limited to the installed release build.
 - Browser preview with native-only features clearly gated.
 
-GLASSCORE does not replace Explorer or the Windows taskbar, and does not modify Smooth configuration.
+GLASSCORE does not replace Explorer or the Windows taskbar, and does not modify Smooth configuration. The Lively adapter does not bundle, fork or copy Lively; it sends local media paths to an existing Lively installation using its documented command-line controls.
 
 ## Platform support
 
@@ -59,6 +60,7 @@ npm run tauri:build
 - [Windows compatibility notice](WINDOWS-COMPATIBILITY.txt)
 - [Changelog](CHANGELOG.md)
 - [Implementation plan](PLAN.md)
+- [Lively command-line controls](https://github.com/lively-community/lively/wiki/Command-Line-Controls)
 - [Drapeo feature reference audit](docs/DRAPEO_REFERENCE.md)
 - [Seelen UI reference audit](docs/SEELEN_UI_REFERENCE_AUDIT.md)
 - [1.10.1 reliability audit](docs/RELIABILITY_AUDIT_1.10.1.md)
