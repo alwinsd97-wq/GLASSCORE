@@ -18,6 +18,15 @@ INSTALL
 4. Follow the installer prompts.
 5. Open GLASSCORE from the Windows Start menu.
 
+OPTIONAL ANIMATED WALLPAPERS
+----------------------------
+Animated wallpaper controls use the official Lively command-line interface.
+Install Lively separately from its official project, then open GLASSCORE >
+Wallpaper Engine > Animated wallpaper > Check Engine. Select a local MP4,
+WebM, GIF, AVI, MOV or MKV file and apply it. Pause and Resume controls are
+also available. Lively remains responsible for its own fullscreen and battery
+playback rules; start with 720p media on Intel UHD-class graphics.
+
 BUILD IT YOURSELF
 -----------------
 Install Node.js, Rust with the MSVC toolchain, and Visual Studio Build Tools
