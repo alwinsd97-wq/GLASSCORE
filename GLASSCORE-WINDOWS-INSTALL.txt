@@ -8,15 +8,15 @@ BEFORE INSTALLING
 -----------------
 - Use Windows 10 version 1709 (build 16299) or newer, or Windows 11.
 - Make sure Microsoft Edge WebView2 Runtime is installed.
-- Download installers only from the official GLASSCORE GitHub Releases page.
+- Download installers only from the official GLASSCORE GitHub Actions artifact for a successful Windows build.
 
 INSTALL
 -------
-1. Download the latest GLASSCORE installer from GitHub Releases.
-2. Check the release notes and SHA-256 checksum if one is published.
-3. Run the installer.
-4. Follow the installer prompts.
-5. Open GLASSCORE from the Windows Start menu.
+1. Open the GLASSCORE GitHub Actions page: https://github.com/alwinsd97-wq/GLASSCORE/actions
+2. Open the latest successful 'Build GLASSCORE for Windows' run.
+3. Under Artifacts, download the GLASSCORE-Windows ZIP and extract it.
+4. Run the NSIS setup EXE for a standard per-user installation, or use the MSI if preferred.
+5. Follow the installer prompts and open GLASSCORE from the Windows Start menu.
 
 OPTIONAL ANIMATED WALLPAPERS
 ----------------------------
