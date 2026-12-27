@@ -83,6 +83,91 @@ fn set_startup_registration(_enabled: bool) -> Result<(), String> {
     Err("Automatic startup is supported only in the installed Windows application.".into())
 }
 
+#[cfg(windows)]
+fn find_lively_executable() -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        let root = PathBuf::from(local);
+        candidates.push(root.join("Programs").join("Lively Wallpaper").join("Lively.exe"));
+        candidates.push(root.join("Programs").join("Lively Wallpaper").join("lively.exe"));
+        candidates.push(root.join("Lively Wallpaper").join("Lively.exe"));
+        candidates.push(root.join("Microsoft").join("WindowsApps").join("lively.exe"));
+    }
+    for variable in ["ProgramFiles", "ProgramFiles(x86)"] {
+        if let Some(root) = std::env::var_os(variable) {
+            candidates.push(PathBuf::from(root).join("Lively Wallpaper").join("Lively.exe"));
+        }
+    }
+    for executable in ["lively.exe", "livelycu.exe"] {
+        if let Ok(output) = Command::new("where.exe").arg(executable).output() {
+            if output.status.success() {
+                candidates.extend(String::from_utf8_lossy(&output.stdout).lines().map(|line| PathBuf::from(line.trim())));
+            }
+        }
+    }
+    candidates.into_iter().find(|path| path.is_file())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn get_lively_status() -> Result<String, String> {
+    find_lively_executable()
+        .map(|path| path.to_string_lossy().into_owned())
+        .ok_or_else(|| "Lively Wallpaper was not found. Install the free Lively app, then check again.".into())
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn get_lively_status() -> Result<String, String> {
+    Err("Animated wallpaper integration is available only on Windows.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn set_animated_wallpaper(path: String) -> Result<String, String> {
+    let file = Path::new(&path);
+    if !file.is_file() { return Err("Choose an existing local video or GIF file.".into()); }
+    let extension = file.extension().and_then(|value| value.to_str()).unwrap_or("").to_ascii_lowercase();
+    if !["mp4", "webm", "gif", "avi", "mov", "mkv"].contains(&extension.as_str()) {
+        return Err("Supported animated formats: MP4, WebM, GIF, AVI, MOV and MKV.".into());
+    }
+    let executable = find_lively_executable()
+        .ok_or_else(|| "Lively Wallpaper was not found. Install the free Lively app, then check again.".to_string())?;
+    let output = Command::new(executable)
+        .arg("setwp").arg("--file").arg(file)
+        .output().map_err(|error| format!("Could not send the wallpaper to Lively: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("Lively could not apply this wallpaper: {}", String::from_utf8_lossy(&output.stderr).trim()));
+    }
+    Ok("Wallpaper request sent to Lively. Its own playback and fullscreen pause rules remain in control.".into())
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn set_animated_wallpaper(_path: String) -> Result<String, String> {
+    Err("Animated wallpaper integration is available only on Windows.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn set_lively_playback(playing: bool) -> Result<String, String> {
+    let executable = find_lively_executable()
+        .ok_or_else(|| "Lively Wallpaper was not found. Install the free Lively app, then check again.".to_string())?;
+    let output = Command::new(executable)
+        .arg("app").arg("--play").arg(if playing { "true" } else { "false" })
+        .output().map_err(|error| format!("Could not control Lively playback: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("Lively playback command failed: {}", String::from_utf8_lossy(&output.stderr).trim()));
+    }
+    Ok(if playing { "Lively wallpaper playback resumed.".into() } else { "Lively wallpaper playback paused.".into() })
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn set_lively_playback(_playing: bool) -> Result<String, String> {
+    Err("Animated wallpaper integration is available only on Windows.".into())
+}
+
 
 const ALLOWED_LAUNCHER_SHORTCUTS: &[&str] = &["CTRL+ALT+SPACE", "CTRL+SHIFT+SPACE", "CTRL+ALT+L", "CTRL+SHIFT+L"];
 
@@ -593,7 +678,7 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![get_settings, save_settings, get_system_snapshot, set_desktop_wallpaper, get_launcher_items, get_launcher_favorites, save_launcher_favorites, get_launcher_recent, clear_launcher_recent, record_launcher_launch, launch_item, list_open_windows, arrange_window, apply_windows_preset, restore_windows_backup, get_launcher_hotkey, set_launcher_hotkey])
+        .invoke_handler(tauri::generate_handler![get_settings, save_settings, get_system_snapshot, set_desktop_wallpaper, get_launcher_items, get_launcher_favorites, save_launcher_favorites, get_launcher_recent, clear_launcher_recent, record_launcher_launch, launch_item, list_open_windows, arrange_window, apply_windows_preset, restore_windows_backup, get_launcher_hotkey, set_launcher_hotkey, get_lively_status, set_animated_wallpaper, set_lively_playback])
         .run(tauri::generate_context!())
         .expect("error while running GLASSCORE");
 }
