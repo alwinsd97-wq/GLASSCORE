@@ -4,7 +4,7 @@ GLASSCORE is a local-first Windows desktop customization environment designed ar
 
 ## Project status
 
-**Publication is in progress.** This repository currently contains the project metadata, Windows compatibility and installation documentation, license, engineering notes, and the build workflow. The complete application source package (GLASSCORE 1.10.2) is not yet present in this Git repository; the app entry point, styles and Rust library source still need to be committed before this repository can build.
+**Publication is in progress.** This repository currently contains project metadata, Windows compatibility and installation documentation, license, engineering notes, and the build workflow. The complete application source package (GLASSCORE 1.10.2) is not yet present in this Git repository; the app entry point, styles and Rust library source still need to be committed before this repository can build.
 
 Do not clone this repository and expect a working build yet.
 
