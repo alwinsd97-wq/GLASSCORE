@@ -480,10 +480,6 @@ function SettingToggle({ title, description, enabled, onChange }: { title: strin
 }
 function SaveStatus({ saved }: { saved: boolean }) { return <p className="save-status" aria-live="polite">{saved ? '✓ Preferences saved locally' : 'Changes save automatically'}</p>; }
 
-function MainApp() {
-  return window.location.hash === '#desktop-widgets' ? <DesktopWidgetOverlay /> : <MainApp />;
-}
-
 function App() {
   return window.location.hash === '#desktop-widgets' ? <DesktopWidgetOverlay /> : <MainApp />;
 }
