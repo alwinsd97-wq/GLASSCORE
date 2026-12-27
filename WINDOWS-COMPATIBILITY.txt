@@ -1,0 +1,61 @@
+GLASSCORE - WINDOWS COMPATIBILITY NOTICE
+========================================
+
+CURRENT DESKTOP EDITION
+-----------------------
+Supported targets:
+  * Windows 11
+  * Windows 10 version 1709 (build 16299) or later
+
+Required runtime:
+  * Microsoft Edge WebView2 Runtime
+
+Windows 8 and Windows 8.1:
+  NOT SUPPORTED by the current GLASSCORE Tauri 2 desktop build.
+
+WHY WINDOWS 8 IS NOT SUPPORTED
+------------------------------
+GLASSCORE currently uses Tauri 2 and Microsoft's WebView2 browser engine.
+Microsoft ended Edge and WebView2 support for Windows 7 and Windows 8/8.1
+with version 109. That legacy runtime no longer receives current security
+updates or bug fixes. The current desktop edition must not be represented as
+working on Windows 8.
+
+FUTURE LEGACY EDITION
+---------------------
+Windows 8 support would require a separate legacy host, compatible pinned
+web runtime, dependency review, and testing on Windows 8 and 8.1. Any such
+edition would be isolated from the current Windows 10/11 edition and clearly
+labelled as legacy. No compatibility promise is made until those tests pass.
+
+INSTALLATION (WINDOWS 10 / 11)
+------------------------------
+1. Download the latest GLASSCORE Windows installer from the project's GitHub
+   Releases page (when a release is published).
+2. Install or update Microsoft Edge WebView2 Runtime if prompted.
+3. Run the installer and launch GLASSCORE from the Start menu.
+4. If Windows SmartScreen displays a warning, verify the release source and
+   checksum before proceeding. Do not bypass warnings for unknown builds.
+
+BUILD FROM SOURCE
+-----------------
+Requirements: Node.js 20.19+ or 22.12+, Rust stable with the MSVC toolchain,
+and Visual Studio Build Tools with the Desktop development with C++ workload.
+
+Commands (run from the extracted project folder):
+  npm install
+  npm run tauri:dev
+
+To create a release installer:
+  npm run tauri:build
+
+The installer output is under:
+  src-tauri/target/release/bundle/
+
+STATUS
+------
+Windows 10/11 are the current targets. Windows 8/8.1 are not supported by
+the current desktop edition. Compatibility claims must be based on actual
+CI and runtime tests, not source-code assumptions.
+
+Project: GLASSCORE
