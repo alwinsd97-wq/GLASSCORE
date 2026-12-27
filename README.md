@@ -1,35 +1,40 @@
 # GLASSCORE
 
-A local-first Windows desktop customization environment built with **Rust, Tauri 2, React and TypeScript**. GLASSCORE combines a cyberpunk / Liquid Glass interface with desktop widgets, wallpaper controls, window layouts, a power launcher, focus tools, quick actions and carefully scoped Windows integrations.
+GLASSCORE is a local-first Windows desktop customization environment designed around **Rust, Tauri 2, React and TypeScript**, with a cyberpunk / Liquid Glass interface.
 
-## Current release: 1.10.2
+## Project status
 
-This repository's first publication includes the complete project source package as a versioned ZIP archive. Download the archive below, extract it, and open the `GLASSCORE` directory.
+**Publication is in progress.** This repository currently contains the project metadata, Windows compatibility and installation documentation, license, engineering notes, and the build workflow. The complete application source package (GLASSCORE 1.10.2) is not yet present in this Git repository; the app entry point, styles and Rust library source still need to be committed before this repository can build.
 
-- [GLASSCORE 1.10.2 Windows project source (ZIP)](GLASSCORE-1.10.2-Windows-Project.zip)
+Do not clone this repository and expect a working build yet.
+
+## Platform target
+
+- Windows 11.
+- Windows 10 version 1709 (build 16299) or later, with a supported Microsoft Edge WebView2 Runtime.
+- Windows 8 / 8.1 are **not supported** by the current Tauri 2 + modern WebView2 build.
+
+A successful CI build is not the same as runtime validation. Windows compatibility claims must be based on real build and runtime tests.
+
+## Project documentation
+
 - [Windows installation guide](GLASSCORE-WINDOWS-INSTALL.txt)
-- [Windows compatibility notes](WINDOWS-COMPATIBILITY.txt)
+- [Windows compatibility notice](WINDOWS-COMPATIBILITY.txt)
+- [Changelog](CHANGELOG.md)
+- [Implementation plan](PLAN.md)
+- [Drapeo feature reference audit](docs/DRAPEO_REFERENCE.md)
+- [Seelen UI reference audit](docs/SEELEN_UI_REFERENCE_AUDIT.md)
+- [1.10.1 reliability audit](docs/RELIABILITY_AUDIT_1.10.1.md)
 
-## Platform support
+## Build requirements
 
-- **Windows 11:** target platform; validate on the target machine before release.
-- **Windows 10 version 1709 (build 16299) or later:** target platform with a supported Microsoft Edge WebView2 Runtime.
-- **Windows 8 / 8.1:** not supported by the current Tauri 2 + modern WebView2 build. A separate legacy host/runtime would require independent maintenance and real testing.
+Windows 10 1709+ or Windows 11, WebView2 Runtime, Node.js 20.19+ or 22.12+, Rust stable with MSVC, and Visual Studio Build Tools with Desktop development with C++.
 
-A successful CI build is not the same as runtime validation. Do not treat Windows 8/8.1 as supported.
-
-## Build from source
-
-Requirements: Windows 10 1709+ or Windows 11, WebView2 Runtime, Node.js 20.19+ or 22.12+, Rust stable with MSVC, and Visual Studio Build Tools with Desktop development with C++.
+Once the complete source tree is committed:
 
 ```powershell
 npm install
-npm run dev
-```
-
-For the native desktop app:
-
-```powershell
+npm run build
 npm run tauri:dev
 npm run tauri:build
 ```
@@ -40,4 +45,4 @@ GLASSCORE does not replace Windows Explorer or the taskbar. System tweaks must b
 
 ## License
 
-MIT. See the included `LICENSE` file in the source archive.
+MIT. See [LICENSE](LICENSE).
