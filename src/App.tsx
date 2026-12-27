@@ -332,6 +332,7 @@ function MainApp() {
     } catch (error) { setLivelyEngineStatus('Could not open the media picker: ' + String(error)); }
   };
   const applyAnimatedWallpaper = async () => {
+    if (!isDesktop()) { setLivelyEngineStatus('Animated wallpapers require the native Windows app.'); return; }
     if (!animatedWallpaperPath.trim()) return;
     setAnimatedWallpaperBusy(true);
     try { setLivelyEngineStatus(await invoke<string>('set_animated_wallpaper', { path: animatedWallpaperPath })); }
@@ -339,6 +340,7 @@ function MainApp() {
     finally { setAnimatedWallpaperBusy(false); }
   };
   const controlLivelyPlayback = async (playing: boolean) => {
+    if (!isDesktop()) { setLivelyEngineStatus('Lively playback controls require the native Windows app.'); return; }
     try { setLivelyEngineStatus(await invoke<string>('set_lively_playback', { playing })); }
     catch (error) { setLivelyEngineStatus(String(error)); }
   };
@@ -445,6 +447,7 @@ function DesktopWidgetOverlay() {
   const [now, setNow] = useState(() => new Date());
   const [loadError, setLoadError] = useState('');
   useEffect(() => {
+    document.documentElement.classList.add('glasscore-widget-window');
     document.body.classList.add('glasscore-widget-window');
     let alive = true;
     const refresh = async () => {
@@ -461,6 +464,7 @@ function DesktopWidgetOverlay() {
       window.clearInterval(clockTimer);
       window.clearInterval(telemetryTimer);
       document.body.classList.remove('glasscore-widget-window');
+      document.documentElement.classList.remove('glasscore-widget-window');
     };
   }, [settings.low_power_mode]);
   return <div className="desktop-widget-overlay">
