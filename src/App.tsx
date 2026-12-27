@@ -129,15 +129,20 @@ function MainApp() {
   }, []);
 
   const persistSettings = useCallback(async (next: Settings) => {
+    const previous = settings;
     setSettings(next);
     setSettingsSaved(false);
     if (isDesktop()) {
       try { await invoke('save_settings', { settings: next }); setBackendReady(true); setSettingsSaved(true); return; }
-      catch { setTelemetryError('Native settings save failed. Changes are kept in this preview session.'); }
+      catch (error) {
+        setSettings(previous);
+        setTelemetryError('Native settings save failed: ' + String(error));
+        return;
+      }
     }
     try { localStorage.setItem('glasscore.settings', JSON.stringify(next)); setSettingsSaved(true); }
-    catch { setTelemetryError('Could not save settings in this browser.'); }
-  }, []);
+    catch { setSettings(previous); setTelemetryError('Could not save settings in this browser.'); }
+  }, [settings]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
