@@ -18,12 +18,13 @@ The application source is in this repository:
 - Desktop dashboard and system telemetry.
 - Eight appearance profiles and configurable accents.
 - Static wallpaper selection and apply.
-- Widget panels, local calendar and clock.
+- In-app widget panels plus a separate always-on-top floating desktop widget window, local calendar and clock.
 - Power Launcher with local shortcut discovery, favourites, recents and global hotkey.
 - Native window enumeration and layout presets, including remembered layouts.
 - Reversible Windows appearance presets with registry backup and restore.
 - Focus timer, local tasks, quick actions and manual clipboard vault.
 - System tray with show/quit and optional minimize-to-tray.
+- Optional per-user Windows sign-in startup registration, reversible from settings and limited to the installed release build.
 - Browser preview with native-only features clearly gated.
 
 GLASSCORE does not replace Explorer or the Windows taskbar, and does not modify Smooth configuration.
