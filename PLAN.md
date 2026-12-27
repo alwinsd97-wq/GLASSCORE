@@ -1,15 +1,49 @@
 # GLASSCORE implementation plan
 
-1. Stabilize the desktop shell, settings persistence and native telemetry; verify `cargo test`, `cargo clippy` and frontend typecheck/build.
-2. Add system tray and optional startup only after explicit user controls and clean shutdown behavior are tested.
-3. Implement theme profiles and wallpaper management with CPU/GPU-aware pause and frame-rate limits.
-4. Add widgets and launcher using event-driven updates and bounded polling.
-5. Add reversible Windows customization adapters; preserve Smooth and never change shell/taskbar defaults.
-6. Package signed/reproducible Windows builds and document restore/export procedures.
+## Implemented in the 1.10.2 source baseline
 
-## 1.10.2 — Publication baseline
-- [x] Publish source package, Windows compatibility notice, installation guide and license.
-- [ ] Run Windows CI and inspect the actual result.
+- [x] React + TypeScript desktop command centre with eight visual skins and accent controls.
+- [x] Rust settings persistence, bounded CPU/memory telemetry and a system-tray menu.
+- [x] Static local wallpaper selection and application.
+- [x] Workspace clock, date and CPU/memory panels (not floating desktop widgets).
+- [x] Local Start Menu/Desktop shortcut index, favourites, recent history and configurable global launcher shortcut.
+- [x] Native window enumeration, monitor-aware layouts and locally remembered arrangements.
+- [x] Whitelisted Windows light/dark/transparency presets with registry export and restore.
+- [x] Local focus timer, task list, calendar view, manual clipboard vault and quick-action navigation.
+- [x] Windows compatibility and installation documentation.
+
+## Reliability fixes now committed
+
+- [x] Work around the repository's SHA-256 Git object format in Windows CI by downloading the GitHub source archive instead of using a SHA-1-initialized checkout.
+- [x] Fix ES2020-incompatible string formatting in the launcher.
+- [x] Remove the false roadmap warning from implemented modules.
+- [x] Add a Windows application icon.
+- [x] Add custom minimize, maximize and close controls to the borderless desktop window.
+- [x] Add the required Tauri window permissions and a draggable title region.
+- [x] Set a laptop-friendly initial window size and minimum dimensions.
+- [x] Cancel stale CI runs when newer commits arrive.
+
+## Validation status
+
+- [x] Frontend TypeScript check and Vite production build passed in Windows CI for the ES2020 compatibility fix.
+- [x] Native Rust `cargo check` passed in Windows CI.
+- [ ] Run the Rust unit tests to completion.
+- [ ] Build the Windows application and installer packages.
+- [ ] Verify the final CI run includes the latest native window controls, capability permissions and laptop-sized window configuration.
 - [ ] Perform runtime validation on Windows 10 and Windows 11.
 - [ ] Validate low-power behavior on Intel UHD-class hardware.
-- [ ] Investigate a separately isolated Windows 8/8.1 Legacy host only if it can be safely maintained.
+
+## Next engineering priorities
+
+1. Add floating desktop widgets as a separate native window layer; keep the current in-app widgets lightweight.
+2. Evaluate animated wallpaper support with explicit frame-rate limits, pause-on-fullscreen behavior and GPU safeguards.
+3. Add optional startup integration only with an explicit toggle, safe uninstall and rollback.
+4. Continue Windows appearance adapters only when each change has a narrow scope, a backup and a tested restore path.
+5. Investigate a separately isolated Windows 8/8.1 legacy host only if it can be maintained and tested safely.
+
+## Guardrails
+
+- Do not modify the taskbar, Explorer shell, services or the user's existing Smooth configuration.
+- Do not claim Windows 8/8.1 compatibility for the current Tauri 2 + WebView2 build.
+- Browser preview must not pretend to perform native Windows actions.
+- Keep local data local by default; clipboard capture remains manual.
