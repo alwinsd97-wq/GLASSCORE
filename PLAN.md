@@ -35,7 +35,7 @@
 
 ## Next engineering priorities
 
-1. Implement animated wallpaper playback as an isolated, opt-in engine with strict frame-rate limits, pause-on-fullscreen behavior and GPU safeguards; do not replace the user's wallpaper until playback is stable.
+1. Evaluate a native animated-wallpaper engine only if it can avoid Explorer/WorkerW modification; the current safe bridge delegates playback and pause rules to Lively.
 2. Validate the floating widget overlay across multiple monitors, DPI scaling, sleep/resume and low-power mode.
 3. Continue Windows appearance adapters only when each change has a narrow scope, a backup and a tested restore path.
 4. Investigate a separately isolated Windows 8/8.1 legacy host only if it can be maintained and tested safely.
