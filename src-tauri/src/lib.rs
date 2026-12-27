@@ -48,13 +48,13 @@ fn settings_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 fn set_startup_registration(enabled: bool) -> Result<(), String> {
     // Use only the current user's Run key. No service, scheduled task or machine-wide
     // registry changes are created, and the setting can be reversed from GLASSCORE.
-    const RUN_KEY: &str = r"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
     if enabled {
         if cfg!(debug_assertions) {
             return Err("Startup integration can only be enabled from an installed release build.".into());
         }
         let executable = std::env::current_exe().map_err(|e| format!("Could not locate GLASSCORE.exe: {e}"))?;
-        let value = format!("\\\"{}\\\"", executable.display());
+        let value = format!("\"{}\"", executable.display());
         let output = Command::new("reg.exe")
             .arg("add").arg(RUN_KEY).arg("/v").arg("GLASSCORE")
             .arg("/t").arg("REG_SZ").arg("/d").arg(value).arg("/f")
