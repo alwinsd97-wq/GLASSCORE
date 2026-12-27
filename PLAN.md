@@ -30,16 +30,15 @@
 - [ ] Run the Rust unit tests to completion.
 - [ ] Build the Windows application and installer packages.
 - [ ] Verify the final CI run includes the latest native window controls, capability permissions and laptop-sized window configuration.
-- [ ] Perform runtime validation on Windows 10 and Windows 11.
+- [ ] Perform runtime validation on Windows 10 and Windows 11, including the floating widget window and startup entry.
 - [ ] Validate low-power behavior on Intel UHD-class hardware.
 
 ## Next engineering priorities
 
-1. Add floating desktop widgets as a separate native window layer; keep the current in-app widgets lightweight.
-2. Evaluate animated wallpaper support with explicit frame-rate limits, pause-on-fullscreen behavior and GPU safeguards.
-3. Add optional startup integration only with an explicit toggle, safe uninstall and rollback.
-4. Continue Windows appearance adapters only when each change has a narrow scope, a backup and a tested restore path.
-5. Investigate a separately isolated Windows 8/8.1 legacy host only if it can be maintained and tested safely.
+1. Implement animated wallpaper playback as an isolated, opt-in engine with strict frame-rate limits, pause-on-fullscreen behavior and GPU safeguards; do not replace the user's wallpaper until playback is stable.
+2. Validate the floating widget overlay across multiple monitors, DPI scaling, sleep/resume and low-power mode.
+3. Continue Windows appearance adapters only when each change has a narrow scope, a backup and a tested restore path.
+4. Investigate a separately isolated Windows 8/8.1 legacy host only if it can be maintained and tested safely.
 
 ## Guardrails
 
