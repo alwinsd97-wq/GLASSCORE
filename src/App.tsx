@@ -428,12 +428,19 @@ function DesktopWidgetOverlay() {
       } catch { if (alive) setLoadError('Waiting for GLASSCORE native services…'); }
     };
     void refresh();
-    const timer = window.setInterval(() => { setNow(new Date()); void refresh(); }, 5000);
-    return () => { alive = false; window.clearInterval(timer); document.body.classList.remove('glasscore-widget-window'); };
-  }, []);
+    const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
+    const telemetryTimer = window.setInterval(() => void refresh(), settings.low_power_mode ? 10000 : 5000);
+    return () => {
+      alive = false;
+      window.clearInterval(clockTimer);
+      window.clearInterval(telemetryTimer);
+      document.body.classList.remove('glasscore-widget-window');
+    };
+  }, [settings.low_power_mode]);
   return <div className="desktop-widget-overlay">
     <div className="floating-widget-titlebar" data-tauri-drag-region><span><AudioWaveform size={14}/> GLASSCORE / WIDGETS</span><button onClick={() => void getCurrentWindow().close()} aria-label="Close floating widgets" title="Close"><X size={14}/></button></div>
     <div className="floating-widget-grid">
+    {!settings.widget_clock && !settings.widget_date && !settings.widget_system && <div className="floating-widget-error">No widgets are enabled. Turn them on in Widget Studio.</div>}
       {settings.widget_clock && <div className="floating-widget clock-widget"><span className="widget-label">LOCAL TIME</span><strong>{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</strong><small>{now.toLocaleDateString([], { weekday: 'short', day: '2-digit', month: 'short' })}</small></div>}
       {settings.widget_date && <div className="floating-widget date-widget"><span className="widget-label">TODAY</span><strong>{now.toLocaleDateString([], { weekday: 'long' })}</strong><small>{now.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })}</small></div>}
       {settings.widget_system && <div className="floating-widget system-widget"><span className="widget-label">SYSTEM LOAD</span><strong>{snapshot ? snapshot.cpu_usage.toFixed(0) + '%' : '--'}</strong><small>CPU UTILIZATION</small><div className="widget-meter"><span style={{ width: Math.min(100, Math.max(0, snapshot?.cpu_usage ?? 0)) + '%' }}/></div><div className="widget-memory"><span>MEMORY</span><b>{snapshot ? Math.round(snapshot.memory_used_mb / 1024) + ' / ' + Math.round(snapshot.memory_total_mb / 1024) + ' GB' : 'CONNECTING'}</b></div></div>}
