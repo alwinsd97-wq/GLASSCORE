@@ -119,3 +119,17 @@ body.glasscore-widget-window #root{height:100%;min-height:0}
 .floating-widget .widget-memory b{color:#c7d5e8;font-weight:500}
 .floating-widget-error{margin:8px 2px 0;font-size:9px;color:#ffbd83}
 @media(max-width:320px){.floating-widget-grid{grid-template-columns:1fr}.floating-widget.system-widget{grid-column:auto}.widget-floating-action{grid-template-columns:1fr}.widget-floating-action .primary-action{width:100%;justify-content:center}}
+
+/* Optional Lively animated-wallpaper adapter */
+.animated-wallpaper-panel{margin-top:22px;padding:18px;border:1px solid rgba(182,156,255,.2);border-radius:13px;background:rgba(123,91,190,.055);display:grid;gap:12px}
+.animated-wallpaper-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.animated-wallpaper-heading>div{display:grid;gap:5px}
+.animated-wallpaper-heading h3{margin:0;font-size:14px}
+.animated-wallpaper-heading p{margin:0;max-width:540px;color:var(--muted);font-size:10px;line-height:1.55}
+.animated-wallpaper-heading .secondary-action{white-space:nowrap}
+.animated-wallpaper-panel .wallpaper-path{margin:0}
+.animated-wallpaper-panel>.primary-action{width:100%;margin:0}
+.animated-wallpaper-controls{display:flex;gap:8px}
+.animated-wallpaper-controls .secondary-action{flex:1}
+.animated-wallpaper-status{margin:0;color:#b6c7dd;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:700px){.animated-wallpaper-heading{flex-direction:column}.animated-wallpaper-heading .secondary-action{width:100%}}
