@@ -1,0 +1,25 @@
+## 1.10.2
+
+- Added downloadable plain-text Windows installation instructions.
+- Added an explicit Windows compatibility matrix and documented the Windows 8/8.1 limitation.
+- Clarified Windows 10/11 support targets and the separate legacy-edition requirements.
+
+# Changelog
+
+## 1.10.1 — Reliability and window-management fixes
+
+- Fixed window arrangement to use the work area of the monitor containing the selected window, including secondary displays.
+- Restore minimized or maximized windows before applying a saved position.
+- Prevent remembered-layout restore from moving multiple windows that share the same title.
+- Validate remembered-layout records loaded from browser storage and ignore malformed or unsupported entries.
+- Restore browser-preview launcher hotkey preferences after reload.
+- Guard local-app launching so browser preview reports the native-runtime requirement instead of invoking a missing Tauri command.
+- Allow users to change the launcher hotkey even when the previously configured shortcut failed to register at startup.
+- Added edge-case coverage for tiling layouts on odd-sized displays and non-primary monitor coordinates.
+
+## 1.10.0 — Remembered window layouts
+- Added local remembered window-layout rules keyed by visible window title.
+- Applying a window layout now saves or updates that application's preferred layout.
+- Added one-click restore for currently open windows matching a saved title.
+- Added controls to forget individual rules; saved rules are capped at 60 and remain local to the user profile.
+- Preserved all 1.9.0 and earlier features.
