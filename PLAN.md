@@ -5,6 +5,7 @@
 - [x] React + TypeScript desktop command centre with eight visual skins and accent controls.
 - [x] Rust settings persistence, bounded CPU/memory telemetry and a system-tray menu.
 - [x] Static local wallpaper selection and application.
+- [x] Optional animated wallpaper control bridge for an existing Lively Wallpaper installation (Lively remains a separate dependency).
 - [x] Workspace clock, date and CPU/memory panels.
 - [x] Separate always-on-top floating widget window with independent close, 1-second clock updates and 5/10-second telemetry polling.
 - [x] Optional reversible per-user Windows startup registration using only GLASSCORE's own Run-key value.
@@ -29,10 +30,10 @@
 
 - [x] Frontend TypeScript check and Vite production build passed in Windows CI for the ES2020 compatibility fix.
 - [x] Native Rust `cargo check` passed in Windows CI.
-- [ ] Run the Rust unit tests to completion for the new startup and Lively commands.
-- [ ] Build the Windows application and installer packages.
-- [ ] Verify the final CI run includes floating widgets, startup registration and the Lively adapter.
-- [ ] Perform runtime validation on Windows 10 and Windows 11, including the floating widget window and startup entry.
+- [x] Run the Rust unit tests to completion (6 passed, 0 failed) in Windows CI run #44.
+- [x] Build the Windows application and MSI/NSIS installer packages in Windows CI run #44.
+- [x] Verify CI run #44 includes floating widgets, startup registration and the Lively adapter.
+- [ ] Perform runtime validation on Windows 10 and Windows 11, including the floating widget window and startup entry (requires testing on physical Windows systems).
 - [ ] Validate low-power behavior on Intel UHD-class hardware.
 
 ## Next engineering priorities
