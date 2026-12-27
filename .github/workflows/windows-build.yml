@@ -18,6 +18,10 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          # Fetch the branch ref rather than the event SHA; the runner currently cannot resolve the API-generated SHA directly.
+          ref: refs/heads/main
+          fetch-depth: 1
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
