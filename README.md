@@ -1,20 +1,56 @@
 # GLASSCORE
 
-GLASSCORE is a local-first Windows desktop customization environment designed around **Rust, Tauri 2, React and TypeScript**, with a cyberpunk / Liquid Glass interface.
+A local-first Windows desktop customization environment built with **Rust, Tauri 2, React and TypeScript**. GLASSCORE combines a cyberpunk / Liquid Glass interface with desktop widgets, wallpaper controls, window layouts, a power launcher, focus tools, quick actions and carefully scoped Windows integrations.
 
-## Project status
+## Source status
 
-**Publication is in progress.** This repository currently contains project metadata, Windows compatibility and installation documentation, license, engineering notes, and the build workflow. The complete application source package (GLASSCORE 1.10.2) is not yet present in this Git repository; the app entry point, styles and Rust library source still need to be committed before this repository can build.
+The application source is in this repository:
 
-Do not clone this repository and expect a working build yet.
+- React interface: `src/App.tsx`
+- Visual system: `src/styles.css`
+- Rust / Tauri backend: `src-tauri/src/lib.rs`
+- Tauri entry point: `src-tauri/src/main.rs`
 
-## Platform target
+## Current release: 1.10.2
 
-- Windows 11.
-- Windows 10 version 1709 (build 16299) or later, with a supported Microsoft Edge WebView2 Runtime.
-- Windows 8 / 8.1 are **not supported** by the current Tauri 2 + modern WebView2 build.
+### Implemented foundations
 
-A successful CI build is not the same as runtime validation. Windows compatibility claims must be based on real build and runtime tests.
+- Desktop dashboard and system telemetry.
+- Eight appearance profiles and configurable accents.
+- Static wallpaper selection and apply.
+- Widget panels, local calendar and clock.
+- Power Launcher with local shortcut discovery, favourites, recents and global hotkey.
+- Native window enumeration and layout presets, including remembered layouts.
+- Reversible Windows appearance presets with registry backup and restore.
+- Focus timer, local tasks, quick actions and manual clipboard vault.
+- System tray with show/quit and optional minimize-to-tray.
+- Browser preview with native-only features clearly gated.
+
+GLASSCORE does not replace Explorer or the Windows taskbar, and does not modify Smooth configuration.
+
+## Platform support
+
+- **Windows 11:** target platform.
+- **Windows 10 version 1709 (build 16299) or later:** target platform with a supported Microsoft Edge WebView2 Runtime.
+- **Windows 8 / 8.1:** not supported by the current Tauri 2 + modern WebView2 build. A separate legacy host/runtime would require independent maintenance and real testing.
+
+A successful CI build is not the same as runtime validation. Windows compatibility claims must be based on actual build and runtime tests.
+
+## Build from source
+
+Requirements: Windows 10 1709+ or Windows 11, WebView2 Runtime, Node.js 20.19+ or 22.12+, Rust stable with MSVC, and Visual Studio Build Tools with Desktop development with C++.
+
+```powershell
+npm install
+npm run build
+npm run tauri:dev
+```
+
+Create the Windows installer:
+
+```powershell
+npm run tauri:build
+```
 
 ## Project documentation
 
@@ -26,22 +62,9 @@ A successful CI build is not the same as runtime validation. Windows compatibili
 - [Seelen UI reference audit](docs/SEELEN_UI_REFERENCE_AUDIT.md)
 - [1.10.1 reliability audit](docs/RELIABILITY_AUDIT_1.10.1.md)
 
-## Build requirements
-
-Windows 10 1709+ or Windows 11, WebView2 Runtime, Node.js 20.19+ or 22.12+, Rust stable with MSVC, and Visual Studio Build Tools with Desktop development with C++.
-
-Once the complete source tree is committed:
-
-```powershell
-npm install
-npm run build
-npm run tauri:dev
-npm run tauri:build
-```
-
 ## Safety principles
 
-GLASSCORE does not replace Windows Explorer or the taskbar. System tweaks must be opt-in, previewed, backed up and reversible. No process injection or shell replacement is part of this project.
+System-changing controls are scoped to explicit, reversible actions. No process injection, Explorer replacement or shell replacement is part of this project. Clipboard capture is manual, and the launcher indexes local shortcuts.
 
 ## License
 
