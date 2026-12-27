@@ -44,7 +44,7 @@ const accents = [{ id: 'cyan', name: 'Cyber cyan', hex: '#66e8ff' }, { id: 'viol
 const modules: Module[] = [
   { id: 'overview', title: 'Overview', detail: 'Your desktop command centre', icon: Grid2X2, status: 'LIVE', color: 'cyan' },
   { id: 'glass', title: 'Glass Studio', detail: 'Blur, transparency & accents', icon: Layers3, status: 'FOUNDATION', color: 'violet' },
-  { id: 'wallpaper', title: 'Wallpaper Engine', detail: 'Static desktop backgrounds', icon: Wallpaper, status: 'LIVE', color: 'pink' },
+  { id: 'wallpaper', title: 'Wallpaper Engine', detail: 'Static + animated wallpaper controls', icon: Wallpaper, status: 'LIVE', color: 'pink' },
   { id: 'widgets', title: 'Widget Studio', detail: 'Live clock, date & system panels', icon: Blocks, status: 'LIVE', color: 'cyan' },
   { id: 'launcher', title: 'Power Launcher', detail: 'Search and launch local Start Menu shortcuts', icon: Command, status: 'LIVE', color: 'violet' },
   { id: 'windows', title: 'Window Control', detail: 'Arrange and snap open Windows applications', icon: AppWindow, status: 'LIVE', color: 'pink' },
