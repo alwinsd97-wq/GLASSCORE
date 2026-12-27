@@ -1,3 +1,13 @@
+## Unreleased — Windows shell and build reliability
+
+- Fixed the Windows CI checkout incompatibility with this repository's SHA-256 Git object format by downloading the source archive through GitHub's API.
+- Fixed ES2020 TypeScript compatibility in launcher shortcut formatting.
+- Removed the misleading roadmap notice from implemented modules.
+- Added a Windows application icon and explicit Tauri permissions for native window controls.
+- Added minimize, maximize, close and drag controls for the borderless desktop window.
+- Adjusted the initial window dimensions for common laptop displays.
+- Added CI concurrency so newer commits supersede stale validation runs.
+
 ## 1.10.2
 
 - Added downloadable plain-text Windows installation instructions.
