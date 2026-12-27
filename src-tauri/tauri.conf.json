@@ -13,10 +13,10 @@
     "windows": [
       {
         "title": "GLASSCORE",
-        "width": 1360,
-        "height": 900,
-        "minWidth": 1000,
-        "minHeight": 700,
+        "width": 1280,
+        "height": 720,
+        "minWidth": 960,
+        "minHeight": 600,
         "decorations": false,
         "transparent": true
       }
