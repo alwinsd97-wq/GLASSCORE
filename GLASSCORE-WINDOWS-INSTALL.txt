@@ -1,0 +1,42 @@
+GLASSCORE - WINDOWS INSTALL GUIDE
+=================================
+
+This guide is for the current Windows 10 and Windows 11 desktop edition.
+Windows 8 and Windows 8.1 are NOT supported by this edition.
+
+BEFORE INSTALLING
+-----------------
+- Use Windows 10 version 1709 (build 16299) or newer, or Windows 11.
+- Make sure Microsoft Edge WebView2 Runtime is installed.
+- Download installers only from the official GLASSCORE GitHub Releases page.
+
+INSTALL
+-------
+1. Download the latest GLASSCORE installer from GitHub Releases.
+2. Check the release notes and SHA-256 checksum if one is published.
+3. Run the installer.
+4. Follow the installer prompts.
+5. Open GLASSCORE from the Windows Start menu.
+
+BUILD IT YOURSELF
+-----------------
+Install Node.js, Rust with the MSVC toolchain, and Visual Studio Build Tools
+with the Desktop development with C++ workload. Then open PowerShell in the
+project folder and run:
+
+  npm install
+  npm run tauri:dev
+
+To build the Windows installer:
+
+  npm run tauri:build
+
+The installer files will be generated under
+  src-tauri/target/release/bundle/
+
+WINDOWS 8 NOTICE
+----------------
+Do not try to use the current installer on Windows 8 or Windows 8.1. A separate
+legacy edition is required and is not yet available.
+
+GLASSCORE - Cyberpunk + Liquid Glass Windows desktop environment
