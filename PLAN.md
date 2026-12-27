@@ -1,11 +1,13 @@
 # GLASSCORE implementation plan
 
-## Implemented in the 1.10.2 source baseline
+## Implemented in the current working tree
 
 - [x] React + TypeScript desktop command centre with eight visual skins and accent controls.
 - [x] Rust settings persistence, bounded CPU/memory telemetry and a system-tray menu.
 - [x] Static local wallpaper selection and application.
-- [x] Workspace clock, date and CPU/memory panels (not floating desktop widgets).
+- [x] Workspace clock, date and CPU/memory panels.
+- [x] Separate always-on-top floating widget window with independent close, 1-second clock updates and 5/10-second telemetry polling.
+- [x] Optional reversible per-user Windows startup registration using only GLASSCORE's own Run-key value.
 - [x] Local Start Menu/Desktop shortcut index, favourites, recent history and configurable global launcher shortcut.
 - [x] Native window enumeration, monitor-aware layouts and locally remembered arrangements.
 - [x] Whitelisted Windows light/dark/transparency presets with registry export and restore.
@@ -27,9 +29,9 @@
 
 - [x] Frontend TypeScript check and Vite production build passed in Windows CI for the ES2020 compatibility fix.
 - [x] Native Rust `cargo check` passed in Windows CI.
-- [ ] Run the Rust unit tests to completion.
+- [ ] Run the Rust unit tests to completion for the new startup and Lively commands.
 - [ ] Build the Windows application and installer packages.
-- [ ] Verify the final CI run includes the latest native window controls, capability permissions and laptop-sized window configuration.
+- [ ] Verify the final CI run includes floating widgets, startup registration and the Lively adapter.
 - [ ] Perform runtime validation on Windows 10 and Windows 11, including the floating widget window and startup entry.
 - [ ] Validate low-power behavior on Intel UHD-class hardware.
 
