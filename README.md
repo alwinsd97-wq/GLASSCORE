@@ -4,7 +4,7 @@
 
 ![GLASSCORE Workspace Studio browser preview](docs/workspace-studio.jpg)
 
-*Screenshot of the 1.11.1 review build in browser mode. Live readings and Windows controls need the installed desktop app.*
+*Screenshot of the 1.12.0 review build in browser mode. Live readings and Windows controls need the installed desktop app.*
 
 Built with **Rust, Tauri 2, React and TypeScript**. Preferences and task data stay on the device; no account is required.
 
@@ -13,14 +13,16 @@ Built with **Rust, Tauri 2, React and TypeScript**. Preferences and task data st
 The application source is in this repository:
 
 - React interface: `src/App.tsx`
-- Visual system: `src/styles.css` and `src/professional.css`
-- Overview and WebGL material preview: `src/WorkspaceStudio.tsx` and `src/HeroLight.tsx`
+- Visual system: `src/globals.css`, `src/styles.css` and `src/professional.css`
+- Overview and particle field in `src/WorkspaceStudio.tsx` and `src/components/ui/`
 - Rust / Tauri backend: `src-tauri/src/lib.rs`
 - Tauri entry point: `src-tauri/src/main.rs`
 
-## Review build: 1.11.1
+## Review build: 1.12.0
 
-The review build introduces a smaller appearance preview, grouped navigation, a responsive layout, three one-click appearance profiles, adjustable glass material, a local wallpaper gallery, five pinned tools and keyboard search. The preview uses a lightweight WebGL light field when available, with a static fallback. Low-power mode reduces CPU/RAM polling and motion. Saved data is validated before rendering, and a failed preference save is reported where it happens.
+The overview combines an interactive particle field, illustrated tool shortcuts, a focus timer and live device information. Press **Ctrl+K** to search, use **Edit pins** to choose up to five tools, or expand the particle view and press **Esc** to return. The speaker button enables optional local sound effects. The pause button, reduced motion and Low power all retain a still view of the field.
+
+Run `npm ci` followed by `npm run standalone` for an offline, single-file browser preview at `standalone/index.html`. The ordinary `npm run build` creates the desktop frontend in `dist/` and loads the 3D renderer on demand.
 
 **Quick start for contributors:** download a Windows installer from a successful [GitHub Actions build](https://github.com/alwinsd97-wq/GLASSCORE/actions) (sign into GitHub; artifacts are retained for 14 days) or build from source below. This review branch is not a published stable release. The previous stable source remains 1.10.2 on main until reviewed.
 

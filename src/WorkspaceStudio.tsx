@@ -1,102 +1,215 @@
-import { ArrowUpRight, Command, Focus, Layers3, MonitorUp, Moon, Cpu, Activity, Check, Wallpaper, Grid2X2, AppWindow, Star, Search, X, type LucideIcon } from 'lucide-react';
-import { HeroLight } from './HeroLight';
+import { ArrowUpRight, Command, Focus, Layers3, Moon, Cpu, Activity, Check, Star, Search, X,
+  Pause, Play, Expand, Shrink, SlidersHorizontal, Pencil, Timer, Clock3, Monitor, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { animate as countUp } from 'framer-motion';
+import { ParticleHero } from './components/ui/ParticleHero';
+import { GlassCard } from './components/ui/GlassCard';
+import { MagneticButton } from './components/ui/MagneticButton';
+import { StaggeredList } from './components/ui/StaggeredList';
+import { ToolArtwork } from './components/ui/ToolArtwork';
 
-export type WorkspaceScene = { id: string; name: string; subtitle: string; skin: 'liquid' | 'cyberpunk' | 'matte'; accent: 'violet'; glass: boolean; lowPower: boolean; icon: LucideIcon };
+export type WorkspaceScene = { id: string; name: string; subtitle: string; skin: 'liquid' | 'cyberpunk' | 'matte'; glass: boolean; lowPower: boolean; icon: LucideIcon };
 export const scenes: WorkspaceScene[] = [
-  { id: 'studio', name: 'Frosted', subtitle: 'Translucent surfaces', skin: 'liquid', accent: 'violet', glass: true, lowPower: false, icon: Layers3 },
-  { id: 'night', name: 'Dark', subtitle: 'Solid, dark surfaces', skin: 'cyberpunk', accent: 'violet', glass: false, lowPower: false, icon: Moon },
-  { id: 'focus', name: 'Low power', subtitle: 'Matte, reduced motion', skin: 'matte', accent: 'violet', glass: false, lowPower: true, icon: Focus },
+  { id: 'studio', name: 'Frosted', subtitle: 'Translucent surfaces', skin: 'liquid', glass: true, lowPower: false, icon: Layers3 },
+  { id: 'night', name: 'Dark', subtitle: 'Solid, dark surfaces', skin: 'cyberpunk', glass: false, lowPower: false, icon: Moon },
+  { id: 'focus', name: 'Low power', subtitle: 'Matte, reduced motion', skin: 'matte', glass: false, lowPower: true, icon: Focus },
 ];
 
 type Tool = { id: string; title: string; detail: string; icon: LucideIcon };
 type OverviewProps = {
   tools: Tool[]; onNavigate: (id: string) => void; pins: string[]; togglePin: (id: string) => void;
   currentScene: string | undefined; onScene: (scene: WorkspaceScene) => void; sceneBusy: boolean;
-  connected: boolean; native: boolean; cpu: number | null; memory: number | null; memoryDetail: string; lowPower: boolean;
-  accent: string; glassEffects: boolean; focusTime: string; focusRunning: boolean; completed: number; tasks: number; now: Date;
+  native: boolean; cpu: number | null; memory: number | null; memoryDetail: string;
+  accent: string; motion: boolean; searching: boolean; focusTime: string; focusRunning: boolean;
+  toggleTimer: () => void; progress: number; completed: number; tasks: number; now: Date;
+  widgetCount: number; hasBackdrop: boolean; accentName: string;
 };
-const studioTools = [
-  { id: 'wallpaper', name: 'Wallpaper', note: 'Set a desktop background', icon: Wallpaper },
-  { id: 'windows', name: 'Window layouts', note: 'Arrange open windows', icon: AppWindow },
-  { id: 'widgets', name: 'Widgets', note: 'Clock, date and resources', icon: Grid2X2 },
-];
 
-export function WorkspaceStudio({ tools, onNavigate, pins, togglePin, currentScene, onScene, sceneBusy, connected, native, cpu, memory, memoryDetail, lowPower, accent, glassEffects, focusTime, focusRunning, completed, tasks, now }: OverviewProps) {
-  const studioRef = useRef<HTMLDivElement>(null);
+function PinEditor({ tools, pins, togglePin, onClose }: Pick<OverviewProps, 'tools'|'pins'|'togglePin'> & { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const node = studioRef.current;
-    if (!node || lowPower || window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        (entry.target as HTMLElement).dataset.revealed = 'true';
-        observer.unobserve(entry.target);
-      }
-    }, { root: node.closest('.content-wrap'), threshold: .08 });
-    node.querySelectorAll('.studio-reveal').forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  }, [lowPower]);
-  const clock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    const el = dialog.current;
+    el?.showModal();
+    return () => el?.close();
+  }, []);
+  return <dialog ref={dialog} className="studio-palette pin-editor" aria-label="Edit pins"
+    onCancel={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }}>
+    <div className="studio-palette-header"><strong>Pinned tools</strong><span>{pins.length} of 5</span>
+      <button onClick={onClose} aria-label="Close pin editor"><X size={17}/></button>
+    </div>
+    <div className="studio-palette-list">{tools.map(tool => {
+      const pinned = pins.includes(tool.id);
+      return <button key={tool.id} aria-label={(pinned ? 'Unpin ' : 'Pin ') + tool.title} aria-pressed={pinned}
+        disabled={!pinned && pins.length >= 5} onClick={() => togglePin(tool.id)}>
+        <tool.icon size={18}/><div><strong>{tool.title}</strong></div><Star size={17} fill={pinned ? 'currentColor' : 'none'}/>
+      </button>;
+    })}</div>
+    <footer><span>Choose up to five tools.</span><button className="desktop-primary" onClick={onClose}>Done</button></footer>
+  </dialog>;
+}
+
+function Dial({ now }: { now: Date }) {
+  return <svg className="dial" aria-hidden="true" viewBox="-50 -50 100 100">
+    {Array.from({length:60}, (_, n) => <path key={n} transform={'rotate('+n*6+')'} d={n%5 ? 'M0 -45v3' : 'M0 -45v6'}
+      stroke={n%5 ? '#56595e' : '#d0d0d0'} strokeWidth={n%5 ? 1 : 1.8}/>)}
+    <g strokeLinecap="round" strokeWidth="2.8" stroke="#eff4f6">
+      <path d="M0 0v-20" transform={'rotate('+(now.getHours()*30+now.getMinutes()/2)+')'}/>
+      <path d="M0 0v-31" transform={'rotate('+now.getMinutes()*6+')'}/>
+      <path d="M0 7v-42" stroke="var(--cyan)" strokeWidth="1.6" transform={'rotate('+now.getSeconds()*6+')'}/>
+    </g>
+    <circle r="3" fill="var(--cyan)"/>
+  </svg>;
+}
+
+function LocalSystem({ native, cpu, memory, memoryDetail, onNavigate }: Pick<OverviewProps, 'native'|'cpu'|'memory'|'memoryDetail'|'onNavigate'>) {
+  const [resolution, setResolution] = useState(() => [screen.width, screen.height]);
+  useEffect(() => {
+    const update = () => setResolution([screen.width, screen.height]);
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return <GlassCard className="studio-system">
+    <button className="tile-heading" onClick={() => onNavigate('performance')}><Activity/> System <ArrowUpRight/></button>
+    {native ? <>
+      {([['CPU',cpu], ['RAM',memory]] as const).map(([name, value]) => <div className="system-reading" key={name}>
+        {name}<span className="reading-line"><i style={{ width: Math.min(100,Math.max(value ?? 0,0))+'%' }}/></span>
+        <strong>{value === null ? '—' : Math.round(value)+'%'}</strong>
+      </div>)}
+      <small>{cpu === null ? 'Waiting for Windows readings' : memoryDetail}</small>
+    </> : <>
+      <div className="system-reading"><Monitor size={16}/> Display <strong>{resolution.join(' × ')}</strong></div>
+      <div className="system-reading"><Cpu size={16}/> Logical cores <strong>{navigator.hardwareConcurrency || '—'}</strong></div>
+      <small>Live CPU and RAM in the Windows app</small>
+    </>}
+  </GlassCard>;
+}
+
+const shortcutNotes: Record<string, string> = {
+  launcher: 'Apps and shortcuts', windows: 'Arrange open windows', tweaks: 'Appearance presets',
+  performance: 'Power and motion', calendar: 'Clock and date', clipboard: 'Saved text', quick: 'Common actions',
+};
+
+export function WorkspaceStudio(props: OverviewProps) {
+  const { tools, onNavigate, pins, togglePin, currentScene, onScene, sceneBusy, accent, motion, searching,
+    focusTime, focusRunning, completed, tasks, now, toggleTimer, progress, widgetCount, hasBackdrop, accentName } = props;
+  const [editing, setEditing] = useState(false);
+  const [paused, setPaused] = useState(() => {
+    try { return localStorage.getItem('glasscore.paused') === 'yes'; } catch { return false; }
+  });
+  const [expanded, setExpanded] = useState(false);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !searching) { setExpanded(false); expandButton.current?.focus(); }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [expanded, searching]);
   const pinned = pins.map(id => tools.find(tool => tool.id === id)).filter((tool): tool is Tool => Boolean(tool));
-  const profileName = scenes.find(scene => scene.id === currentScene)?.name ?? 'Custom';
-  return <div ref={studioRef} className="workspace-studio">
-    <section className="studio-hero studio-reveal" aria-labelledby="studio-title">
-      <div className="studio-hero-copy">
+  const profile = scenes.find(scene => scene.id === currentScene)?.name ?? 'Custom';
+  const notes: Record<string, string> = { ...shortcutNotes,
+    glass: profile+' · '+accentName, wallpaper: hasBackdrop ? 'Custom background' : 'Desktop background',
+    widgets: widgetCount+' enabled', focus: focusTime+' · '+tasks+' tasks',
+  };
+  return <div className={'workspace-studio'+(expanded ? ' immersive' : '')}>
+    <section className="studio-hero" aria-labelledby="studio-title">
+      <ParticleHero accent={accent} animate={motion && !paused} gathering={searching}/>
+      <div className="hero-copy">
+        <div className="hero-date">{now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
         <h1 id="studio-title">Your workspace</h1>
-        <p>Change appearance, open apps and organise your desktop from one place.</p>
-        <div className="studio-actions">
-          <button className="studio-cta" onClick={() => onNavigate('glass')}>Appearance <ArrowUpRight size={16}/></button>
-          <button className="studio-link" onClick={() => onNavigate('launcher')}><Command size={15}/> Open launcher</button>
+        <p>Customize your desktop, launch apps, and stay focused.</p>
+        <div className="hero-actions">
+          <MagneticButton className="desktop-primary" onClick={() => onNavigate('glass')}><SlidersHorizontal/>Customize</MagneticButton>
+          <MagneticButton className="desktop-secondary" onClick={() => onNavigate('launcher')}><Command/>Open launcher</MagneticButton>
         </div>
-        <div className="studio-profile-status"><span className="studio-accent-swatch"/><strong>{profileName}</strong><span>·</span><span>{lowPower ? 'Low power' : 'Balanced performance'}</span></div>
       </div>
-      <div className="studio-art" aria-hidden="true">
-        <HeroLight enabled={!lowPower && glassEffects} accent={accent}/>
-        <div className="studio-window-preview">
-          <div className="preview-titlebar"><Layers3 size={13}/><span>GLASSCORE</span><div className="preview-window-buttons"><i/><i/><i/></div></div>
-          <div className="preview-window-body">
-            <div className="preview-sidebar"><i/><i/><i/><i/></div>
-            <div className="preview-workspace">
-              <span className="preview-clock-label">Local time</span>
-              <strong>{clock}</strong>
-              <small>{now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</small>
-              <div className="preview-panel-row"><i/><i/></div>
-            </div>
+      <div className="art-controls">
+        {motion && <button className="icon-button" aria-label={paused ? 'Play particles' : 'Pause particles'}
+          title={paused ? 'Play particles' : 'Pause particles'} onClick={() => {
+            try { localStorage.setItem('glasscore.paused', paused ? 'no' : 'yes'); } catch { /* session only */ }
+            setPaused(!paused);
+          }}>{paused ? <Play/> : <Pause/>}</button>}
+        <button ref={expandButton} className="icon-button" aria-label={expanded ? 'Exit full view' : 'Expand workspace'}
+          title={expanded ? 'Exit full view (Esc)' : 'Expand workspace'}
+          onClick={() => setExpanded(!expanded)}>{expanded ? <Shrink/> : <Expand/>}</button>
+      </div>
+    </section>
+
+    <section className="overview-section" aria-labelledby="pins-heading">
+      <div className="section-heading"><h2 id="pins-heading">Pinned tools</h2>
+        <button className="text-button" onClick={() => setEditing(true)}><Pencil size={14}/>Edit pins</button>
+      </div>
+      {editing && <PinEditor tools={tools} pins={pins} togglePin={togglePin} onClose={() => setEditing(false)}/>}
+      {pinned.length ? <StaggeredList animate={motion} className="studio-pinned">
+        {pinned.map(tool => <GlassCard key={tool.id} className="art-card">
+          <button onClick={() => onNavigate(tool.id)} aria-label={tool.title}>
+            <ToolArtwork name={tool.id} icon={tool.icon}/>
+            <span className="tool-top"><tool.icon/><ArrowUpRight/></span>
+            <span className="tool-title">{tool.title}</span><small>{notes[tool.id]}</small>
+          </button>
+        </GlassCard>)}
+      </StaggeredList> : <button className="empty-pins" onClick={() => setEditing(true)}><Star size={18}/>Pin your first tool</button>}
+    </section>
+
+    <section className="overview-section" aria-labelledby="activity-heading">
+      <div className="section-heading"><h2 id="activity-heading">At a glance</h2></div>
+      <StaggeredList animate={motion} className="activity-cards">
+        <GlassCard className="studio-focus">
+          <button className="tile-heading" onClick={() => onNavigate('focus')}><Timer/> Focus timer <ArrowUpRight/></button>
+          <div className="tile-content">
+            <div><strong>{focusTime}</strong><small>{tasks ? completed+' of '+tasks+' tasks complete' : focusRunning ? 'Session running' : 'Focus session'}</small></div>
+            <button className="timer-play" aria-label={focusRunning ? 'Pause focus' : 'Start focus'} onClick={toggleTimer}>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><circle r="29" cx="32" cy="32" pathLength="1" strokeDasharray={progress+' 1'}/></svg>
+              {focusRunning ? <Pause/> : <Play/>}
+            </button>
           </div>
-          <div className="preview-status"><i/> {glassEffects ? 'Frosted surfaces' : 'Solid surfaces'}</div>
-        </div>
-        <span className="studio-art-note">App appearance preview</span>
-      </div>
+        </GlassCard>
+        <GlassCard className="studio-clock">
+          <button className="tile-heading" onClick={() => onNavigate('calendar')}><Clock3/> Local time <ArrowUpRight/></button>
+          <div className="tile-content">
+            <div><strong>{now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</strong>
+              <small>{now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</small>
+            </div>
+            <Dial now={now}/>
+          </div>
+        </GlassCard>
+        <LocalSystem {...props}/>
+      </StaggeredList>
     </section>
 
-    <section className="studio-area studio-workbench studio-reveal" aria-labelledby="workbench-title">
-      <div className="studio-section-heading"><h2 id="workbench-title">At a glance</h2></div>
-      <div className="studio-work-grid">
-        <button className="studio-focus" onClick={() => onNavigate('focus')}><div><span><Focus size={16}/> Focus timer</span><strong>{focusTime}</strong><small>{focusRunning ? 'Session running' : 'Ready'} · {completed}/{tasks} tasks complete</small></div><ArrowUpRight size={17}/></button>
-        <div className="studio-system"><div className="studio-system-top"><span><MonitorUp size={16}/> System resources</span><small>{connected ? 'Local readings' : 'Windows app only'}</small></div>
-          <div className="studio-meter-row"><span><Cpu size={15}/> CPU</span><strong>{cpu === null ? '—' : Math.round(cpu) + '%'}</strong><div className="studio-meter"><i style={{ width: (cpu === null ? 0 : Math.min(100, Math.max(0, cpu))) + '%' }}/></div></div>
-          <div className="studio-meter-row"><span><Activity size={15}/> RAM</span><strong>{memory === null ? '—' : Math.round(memory) + '%'}</strong><div className="studio-meter"><i style={{ width: (memory === null ? 0 : Math.min(100, Math.max(0, memory))) + '%' }}/></div></div>
-          <small>{cpu === null ? (native ? 'Windows system readings are unavailable.' : 'Open the Windows app to see live readings.') : memoryDetail} {cpu !== null && (lowPower ? ' · 10-second refresh' : '')}</small>
-        </div>
-      </div>
-      <div className="studio-quick-grid">{studioTools.map(tool => { const Icon = tool.icon; return <button key={tool.id} onClick={() => onNavigate(tool.id)}><Icon size={21}/><div><strong>{tool.name}</strong><small>{tool.note}</small></div><ArrowUpRight size={15}/></button>; })}</div>
-    </section>
-
-    <section className="studio-area studio-reveal" aria-labelledby="scene-title">
-      <div className="studio-section-heading"><h2 id="scene-title">Appearance profiles</h2><small>Changes GLASSCORE only</small></div>
-      <div className="studio-scenes">
-        {scenes.map(scene => { const Icon = scene.icon; const active = currentScene === scene.id; return <button disabled={sceneBusy} type="button" key={scene.id} className={'scene-tile scene-' + scene.id + (active ? ' selected' : '')} aria-pressed={active} onClick={() => onScene(scene)}>
-          <div className="scene-art"><span/><span/><Icon size={19}/></div><div><strong>{scene.name}</strong><small>{scene.subtitle}</small></div>{active ? <Check size={16}/> : <ArrowUpRight size={14}/>}
-        </button>; })}
-      </div>
-    </section>
-    <section className="studio-area studio-reveal" aria-labelledby="pin-title">
-      <div className="studio-section-heading"><h2 id="pin-title">Pinned tools</h2><small><Star size={12}/> {pins.length} of 5</small></div>
-      {pinned.length ? <div className="studio-pinned">{pinned.map(tool => <button key={tool.id} onClick={() => onNavigate(tool.id)}><tool.icon size={17}/><span>{tool.title}</span><ArrowUpRight size={14}/></button>)}</div> : <p className="studio-empty">Pin up to five tools from the list below.</p>}
-      <h3 className="studio-library-heading">All tools</h3>
-      <div className="studio-tool-library">{tools.map(tool => <div key={tool.id} className="studio-tool-row"><button className="studio-tool-open" onClick={() => onNavigate(tool.id)}><tool.icon size={17}/><div><strong>{tool.title}</strong><small>{tool.detail}</small></div></button><button className="studio-pin" type="button" aria-label={(pins.includes(tool.id) ? 'Unpin ' : 'Pin ') + tool.title} aria-pressed={pins.includes(tool.id)} disabled={!pins.includes(tool.id) && pins.length >= 5} onClick={() => togglePin(tool.id)}><Star size={17} fill={pins.includes(tool.id) ? 'currentColor' : 'none'}/></button></div>)}</div>
+    <section className="overview-section" aria-labelledby="scene-title">
+      <div className="section-heading"><h2 id="scene-title">Appearance profiles</h2></div>
+      <StaggeredList animate={motion} className="studio-scenes">
+        {scenes.map(scene => <GlassCard key={scene.id}>
+          <button disabled={sceneBusy} type="button" className={'scene-tile scene-' + scene.id}
+            aria-pressed={currentScene === scene.id} onClick={() => onScene(scene)}>
+            <scene.icon/><span>{scene.name}<small>{scene.subtitle}</small></span>
+            {currentScene === scene.id && <Check size={17}/>}
+          </button>
+        </GlassCard>)}
+      </StaggeredList>
     </section>
   </div>;
+}
+
+export function LocalCount({ value, motion }: { value: number; motion: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    element.textContent = String(value);
+    if (!motion) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      animation = countUp(0, value, { duration: .55, onUpdate: n => { element.textContent = String(Math.round(n)); } });
+    });
+    let animation: { stop: () => void } | undefined;
+    observer.observe(element);
+    return () => { observer.disconnect(); animation?.stop(); };
+  }, [value, motion]);
+  return <b ref={ref}>{value}</b>;
 }
 
 export function CommandPalette({ tools, onNavigate, onClose }: { tools: Tool[]; onNavigate: (id: string) => void; onClose: () => void }) {

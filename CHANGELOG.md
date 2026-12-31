@@ -1,3 +1,10 @@
+## 1.12.0 — Interactive workspace preview
+
+- Added a search-responsive particle field, an expanded view and a persistent pause control. Reduced motion, Low power and unsupported WebGL use the same still artwork.
+- Added illustrated pinned tools, a pin editor and a shared focus timer on the overview. Browser metrics are limited to information the browser can provide.
+- Updated the default accent, local typography, responsive layout, transition effects and optional interface sounds.
+- Added `npm run standalone` for an offline HTML preview and `npm run test:browser` for the Chromium checks.
+
 ## 1.11.1 — Desktop interface and reliability pass (review)
 
 - Simplified the Overview and retained WebGL in a compact appearance preview; real tools and status occupy the main screen.

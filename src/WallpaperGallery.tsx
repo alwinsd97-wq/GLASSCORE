@@ -31,10 +31,11 @@ async function makeThumbnail(blob: Blob): Promise<{ url: string; preview: Blob }
   } finally { image.close(); }
 }
 
-export function WallpaperGallery({ native, onSelect, onApply, applying, onUseBackground, onClearBackground, backgroundActive }: { native: boolean; onSelect: (path: string) => void; onApply: () => void; applying: boolean; onUseBackground: (dataUrl: string) => boolean; onClearBackground: () => boolean; backgroundActive: boolean }) {
+export function WallpaperGallery({ onBusy, native, onSelect, onApply, applying, onUseBackground, onClearBackground, backgroundActive }: { onBusy: (busy: boolean) => void; native: boolean; onSelect: (path: string) => void; onApply: () => void; applying: boolean; onUseBackground: (dataUrl: string) => boolean; onClearBackground: () => boolean; backgroundActive: boolean }) {
   const [choices, setChoices] = useState<Choice[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusy(busy); return () => onBusy(false); }, [busy, onBusy]);
   const [status, setStatus] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const alive = useRef(false);

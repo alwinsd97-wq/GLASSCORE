@@ -31,7 +31,7 @@ struct AppSettings {
 }
 impl Default for AppSettings {
     fn default() -> Self {
-        Self { low_power_mode: false, glass_effects: true, launch_on_startup: false, minimize_to_tray: false, accent_color: "violet".into(), widget_clock: true, widget_date: true, widget_system: true }
+        Self { low_power_mode: false, glass_effects: true, launch_on_startup: false, minimize_to_tray: false, accent_color: "cyan".into(), widget_clock: true, widget_date: true, widget_system: true }
     }
 }
 struct SettingsState(Mutex<AppSettings>);
@@ -801,7 +801,7 @@ mod tests {
         assert!(!settings.minimize_to_tray);
         assert!(!settings.launch_on_startup);
         assert!(settings.glass_effects);
-        assert_eq!(settings.accent_color, "violet");
+        assert_eq!(settings.accent_color, "cyan");
         assert!(settings.widget_clock && settings.widget_date && settings.widget_system);
     }
 
@@ -809,7 +809,7 @@ mod tests {
     fn older_settings_json_gets_new_accent_default() {
         let old = r#"{"low_power_mode":false,"glass_effects":true,"launch_on_startup":false,"minimize_to_tray":false}"#;
         let settings: AppSettings = serde_json::from_str(old).expect("old settings should remain readable");
-        assert_eq!(settings.accent_color, "violet");
+        assert_eq!(settings.accent_color, "cyan");
         assert!(settings.widget_clock && settings.widget_date && settings.widget_system);
     }
 

@@ -1,53 +1,44 @@
-# Workspace 1.11.1 — Review notes
+# Workspace 1.12.0 review
 
-## Design and product audit
+## Overview
 
-The previous Overview used identical metric cards and a repeated module-card grid. Most of the screen described the software rather than making it usable. Native-only readings appeared unavailable in browser mode, but storage still occupied an empty metric card. Module pages duplicated their headings and took too long to expose the actual controls. The revised Overview puts controls and current activity first. It uses a compact preview that reflects the selected surface style and current accent, rather than a large branded illustration. System values are only shown when available.
+- Use **Customize** to adjust the app. New users start with electric cyan on black. Saved accents and pins take precedence, and changing a surface profile keeps the selected accent.
+- **Edit pins** lets you add or remove up to five shortcuts. The search dialog also lists every tool. Use Ctrl/Cmd+K, arrows, Enter and Escape.
+- The overview timer shares its countdown with Focus & tasks. Its deadline follows elapsed time. Closing the app ends the timer.
+- Browser mode shows display dimensions in CSS pixels and the logical processor count reported by the browser. The Windows app supplies CPU and RAM readings. The footer counts local pins, completed tasks and remembered layouts.
+- The speaker button toggles locally generated audio cues. The setting starts muted. No media, font or account service is needed.
+- Low power disables the animated field, entrance effects, custom pointer and smooth scrolling. It slows native telemetry to ten-second intervals. Pausing the artwork separately leaves other interactions enabled.
 
-The interface uses an underlying responsive 12-column grid (4+4+4 profiles, 5+7 activity), a clear text hierarchy, one subdued accent (lilac by default), grouped navigation and neutral surfaces. The appearance preview includes a procedural WebGL light field, rendered only on initial reveal, resize and pointer movement. It is capped at 640 × 400 pixels, throttled to about 24 fps during the short active period, stops while idle or out of view, requests a low-power context and retains the static fallback if WebGL is unavailable or motion is reduced. There is no runtime 3D engine or added dependency. Staggered entry reveals and scroll progress use IntersectionObserver and requestAnimationFrame; content remains visible by default and the low-power/reduced-motion modes suppress animations. The Low power profile disables WebGL and panel blur, keeps the static appearance preview and enables the longer polling interval. Profiles affect GLASSCORE preferences only; Windows appearance presets remain explicitly opt-in in their own module.
+## Rendering and accessibility
 
-### New functionality
+The normal Vite build loads Three.js and React Three Fiber separately from the main interface. A single WebGL point cloud uses one vertex per particle. Its shader responds to pointer movement and search. The render loop suspends when the field is out of view or the document is hidden. A 2D canvas draws the same field during startup and for reduced motion, manual pause, low power and WebGL failure. The fullscreen workspace control expands the scene within the app window.
 
-- WebGL appearance preview with capped render resolution, pointer-responsive light and automatic idle/hidden suspension.
-- Responsive 12-column grid, single active accent, readable type ramp, staggered section/row entry and passive scroll progress.
+The dashboard uses a twelve-column grid and collapses to a drawer on narrow screens. The app bundles Inter Variable locally. Native window controls and a draggable title region remain available in the Windows build.
 
+## Browser checks
 
-- Switch Frosted, Dark, and Low power; settings persist across reloads.
-- Pin up to five modules locally and open them from the Overview.
-- Press Ctrl/Cmd+K, type a module name, select with arrows and Enter or Escape to close.
-- Module pages prioritize real controls without a repetitive marketing header.
-- Focus countdown uses elapsed wall time rather than counting timer ticks.
-- Low-power mode polls native readings every 10 seconds; disabled system widgets no longer request metrics.
-- Failed readings are cleared rather than displayed as current.
-- Native startup no longer enumerates every process before rendering; floating widgets close independently of minimize-to-tray, and normal main-window close exits rather than leaving an orphaned tray process.
-- Existing wallpaper, launcher, layout, system tweaks, widget and focus code remains in place. No new runtime dependency or framework migration.
-
-### Browser verification performed
-
-The frontend was installed from its locked dependencies and built with TypeScript and Vite. Actual Chromium smoke testing checked 1440×900, 960×600 and 393×852 viewport sizes, no horizontal overflow, native telemetry gating, scene persistence, pin persistence, keyboard command palette, both Overview buttons, actual WebGL drawing and idle behavior, pointer response, low-power and reduced-motion fallbacks, staggered entry and scrolling progress. All 11 module routes were also verified at the standard 1280×720 window. Browser mode cannot validate Windows system changes. Tests also injected invalid and duplicate saved records to confirm valid records survive, and simulated a failed preference write to verify visible error and rollback.
-
-To repeat the browser tests, build the app and install the optional test driver (not a runtime dependency):
+Use an installed Edge on Windows or Chrome elsewhere. Set `GLASSCORE_CHROMIUM_PATH` to select another Chromium executable. The smoke test uses a temporary loopback server. It checks the rendered pixels and shader response, tool routes, local settings, gallery and timer behavior, responsive layouts and error handling.
 
 ```powershell
 npm ci
 npm run build
-npm install --no-save --package-lock=false playwright-core
-node scripts/smoke-browser.cjs
+npm run test:browser
+npm run standalone
 ```
 
-The script uses installed Edge on Windows or Chrome elsewhere. Set `GLASSCORE_CHROMIUM_PATH` to another installed Chromium executable if needed. It writes screenshots to a temporary directory and prints their location.
+The standalone HTML embeds the renderer, font and sounds. Browser storage is scoped to the origin. The downloaded file and the installed app can have different saved preferences.
 
-### Follow-up reliability changes
+## Saved data
 
 Local settings and task, notification and clipboard arrays are checked for valid types before rendering. Invalid and duplicate records are ignored while valid entries remain. Failed preferences are restored and an error is shown in the current screen. Quick actions use the same navigation handler as the sidebar. Long clipboard entries are truncated before deduplication.
 
-### Wallpaper and material controls
+## Wallpaper and material controls
 
 The local wallpaper gallery accepts up to four JPG, JPEG, PNG or BMP images. Preview reads are limited to 8 MB per image and must match the expected file header. Thumbnails are resized to at most 1120×650 pixels and object URLs are revoked when no longer used. The native image reader works through bounded binary IPC, not a broad asset-protocol grant. Large supported images may still be applied as Windows wallpaper, with an explicit preview-unavailable state.
 
 Use in GLASSCORE saves a small JPEG thumbnail as the local app backdrop; Apply to Windows is a separate native action using the original selected file. Browser mode can preview local images and set an app-only backdrop, but cannot change Windows. No reference imagery is bundled. The local glass sliders clamp blur to 0–20 px, opacity to 65–100%, backdrop brightness to 70–120%; blur and opacity are disabled in low-power or no-glass mode.
 
-### Windows validation required before stable release
+## Windows validation required before stable release
 
 GitHub CI should run a dependency-backed frontend build, Rust compile check, Rust unit tests and Tauri installer packaging. On a real Windows 10/11 installation, manually verify:
 
