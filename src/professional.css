@@ -1,0 +1,96 @@
+.app-shell .studio-module-header{padding:0 0 16px;margin-bottom:20px;border-color:#383c47;gap:13px}
+.app-shell .studio-module-header .detail-icon{width:45px;height:45px;flex-basis:45px;border-radius:9px;color:var(--cyan);border:1px solid #51545f;background:#272a33;box-shadow:none}
+.studio-module-header h1{font:750 var(--type-module)/1.18 Inter,'Segoe UI',sans-serif;letter-spacing:-.04em;color:#eff0f3;margin:0 0 5px}
+.app-shell .studio-module-header p{font-size:14px;color:#b9bfca;line-height:1.5;margin:0}
+.app-shell .glass-panel,.app-shell[data-skin=liquid] .glass-panel,.app-shell[data-skin=cyberpunk] .glass-panel{background:rgba(18,20,22,.98);box-shadow:none;border-color:#2b2d31}
+.app-shell[data-skin=liquid] .glass-panel{backdrop-filter:blur(8px)}
+.app-shell[data-skin=cyberpunk] .glass-panel,.app-shell[data-skin=matte] .glass-panel,.app-shell[data-skin=nothing] .glass-panel{backdrop-filter:none}
+.app-shell[data-skin=arcade] .glass-panel,.app-shell[data-skin=neo] .glass-panel{border-color:#7a7e8a;box-shadow:none}
+.app-shell[data-skin=arcade] button{font-family:Inter,'Segoe UI',sans-serif}
+.app-shell .settings-card{border:1px solid #393d48;border-radius:10px;background:var(--product-panel);padding:22px;box-shadow:none}.app-shell .settings-card h3{font:650 17px Inter,'Segoe UI',sans-serif;letter-spacing:-.02em;color:#eaebef}
+.app-shell .settings-card :is(.primary-action,.secondary-action,.layout-grid button){font:650 12px Inter,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;border-radius:7px;min-height:39px;box-shadow:none}
+.app-shell .settings-card .primary-action{background:var(--cyan);color:#171a21;border-color:transparent}.app-shell .settings-card .secondary-action,.app-shell .layout-grid button{background:#1e2123;border-color:#363a3d;color:#d9dce5}
+.app-shell .settings-card :is(.primary-action,.secondary-action,.layout-grid button):disabled{opacity:.45}
+.app-shell .settings-card .primary-action:hover:not(:disabled){background:color-mix(in srgb,var(--cyan) 85%,white)}
+.app-shell .settings-card .secondary-action:hover:not(:disabled),.app-shell .layout-grid button:hover:not(:disabled){background:#303541;border-color:#757985}
+.app-shell .accent-option,.app-shell .skin-option,.app-shell .window-choice,.app-shell .tweak-preset,.app-shell .quick-action-tile,.app-shell .clipboard-entry,.app-shell .desktop-widget{background:#17191c;border-color:#303336;box-shadow:none;border-radius:7px}
+.app-shell .accent-option.selected,.app-shell .skin-option.selected,.app-shell .window-choice.selected{background:color-mix(in srgb,var(--cyan) 10%,#17191c);border-color:var(--cyan)}
+.app-shell .accent-swatch{box-shadow:none!important;border:1px solid #ffffff30}.app-shell .skin-preview{background:#2d313c;border-color:#515764;box-shadow:none}.app-shell .skin-preview i{background:color-mix(in srgb,var(--cyan) 45%,#6c707d);box-shadow:none}.app-shell .skin-preview i:nth-child(2){background:var(--cyan)}.app-shell .skin-preview i:nth-child(3){background:color-mix(in srgb,var(--cyan) 30%,#515764)}
+.app-shell .skin-arcade .skin-preview,.app-shell .skin-neo .skin-preview{border-radius:2px}.app-shell .skin-matte .skin-preview,.app-shell .skin-nothing .skin-preview{box-shadow:none;background:#22252b}
+.app-shell .accent-heading span,.app-shell .skin-option small,.app-shell .widget-toolbar p,.app-shell .wallpaper-help,.app-shell .notice span,.app-shell .launcher-head p,.app-shell .setting-row p{font-size:12px;line-height:1.6;color:#bac0cc}
+.app-shell .focus-timer-card,.app-shell .task-card,.app-shell .calendar-date-badge,.app-shell .floating-widget,.app-shell .widget-meter{background:#17191c;border-color:#424754;box-shadow:none}
+.app-shell .focus-clock,.app-shell .calendar-time strong,.app-shell .calendar-date-badge strong,.app-shell .desktop-widget strong{font-family:Inter,'Segoe UI',sans-serif;letter-spacing:-.04em;color:#eceef3}
+.app-shell :is(.section-kicker,.widget-label,.focus-card-kicker,.muted-tag,.task-count,.task-foot,.focus-note,.module-status,.save-status,.launcher-status,.calendar-weekday,.quick-popover-foot,.notice-item time,.sidebar-foot,.footer,.widget-memory,.switch){font-family:Inter,'Segoe UI',sans-serif;letter-spacing:0}
+.app-shell :is(.section-kicker,.widget-label,.focus-card-kicker,.muted-tag,.task-count,.focus-note,.launcher-status){font-size:11px;color:#b3b9c5}
+.app-shell .footer{font-size:11px;color:#8f95a3;border-color:#333741;text-transform:none;letter-spacing:0}
+.app-shell .switch.on{background:color-mix(in srgb,var(--cyan) 35%,#3b3d45);border-color:var(--cyan);box-shadow:none}.app-shell .switch.on span{background:var(--cyan);box-shadow:none}
+.app-shell .widget-meter span,.app-shell .focus-progress span{background:var(--cyan);box-shadow:none}
+.app-shell .quick-popover,.app-shell .notice-popover{background:#17191c;border-radius:9px;border-color:#454957;box-shadow:0 8px 28px #0006;top:52px}
+.app-shell .settings-error{background:#332b2e;border-color:#79555b;color:#f1c5ca}
+.desktop-widget-overlay{background:#171a20!important;color:#eceef3;border-color:#414652}.desktop-widget-overlay .floating-widget{background:#17191c!important;border-color:#424754;box-shadow:none}.desktop-widget-overlay .floating-widget-titlebar{color:#c6cbd5;background:#1c1f25}.desktop-widget-overlay .floating-widget strong{font-family:Inter,'Segoe UI',sans-serif;letter-spacing:-.045em}.desktop-widget-overlay .widget-label{font-family:Inter,'Segoe UI',sans-serif;color:#b8bfca;letter-spacing:0}
+/* Keep user-selected styles distinguishable by material and geometry, not neon hues. */
+.app-shell[data-skin=material] .glass-panel{background:#20242c;border-radius:14px;box-shadow:none}
+.app-shell[data-skin=windows] .glass-panel{background:#1e222a;border-radius:13px;box-shadow:none}
+.app-shell[data-skin=arcade] .glass-panel{background:#191c22;border-radius:3px;border-width:2px;border-color:#898d98;box-shadow:none}
+.app-shell[data-skin=neo] .glass-panel{background:#1a1e25;border-radius:3px;border-color:#858994;box-shadow:none}
+.app-shell[data-skin=nothing] .glass-panel{background:#17191f;border-radius:4px;box-shadow:none}
+.app-shell[data-skin=matte] .glass-panel{background:#1b1e23;border-radius:6px;box-shadow:none}
+.app-shell[data-skin] .sidebar.glass-panel{background:var(--product-sidebar);border-width:0 1px 0 0;border-radius:0;box-shadow:none}
+.app-shell.low-power .glass-panel,.app-shell.no-glass .glass-panel{backdrop-filter:none!important;box-shadow:none!important}
+.app-shell .skin-liquid .skin-preview{background:color-mix(in srgb,var(--cyan) 16%,#30343c)}
+.app-shell .skin-cyberpunk .skin-preview{background:#181b21;border-color:#424650}
+.app-shell .skin-material .skin-preview{background:#313640;border-radius:10px}
+.app-shell .skin-arcade .skin-preview{border-width:2px;border-color:#8a8e98}
+.app-shell .skin-windows .skin-preview{border-radius:7px;background:#282e38}
+.app-shell .skin-neo .skin-preview{border-color:#9599a3}
+.app-shell .skin-nothing .skin-preview i{height:4px!important;background:#a2a6b0;border-radius:1px}
+.app-shell .skin-matte .skin-preview{background:#22252b;border-color:#3b3f48}
+
+/* User-controlled material settings affect only this app and its visual preview. */
+.app-shell:not(.low-power):not(.no-glass)[data-skin=liquid] .glass-panel:not(.sidebar){background:rgba(18,20,22,var(--glass-alpha,.98));backdrop-filter:blur(var(--glass-blur,8px))}
+.app-shell:not(.low-power):not(.no-glass) .material-example-panel{background:rgba(33,36,45,var(--glass-alpha,.98));backdrop-filter:blur(var(--glass-blur,8px))}
+.material-tuning{margin:24px 0 22px;border-top:1px solid #303336;padding:17px 0 0}
+.material-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.app-shell .settings-card .material-reset{min-height:30px;padding:0 10px;font-size:11px}
+.material-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:center}
+.material-example{grid-column:span 5;height:151px;position:relative;display:grid;place-items:center;border:1px solid #494d59;border-radius:9px;overflow:hidden;background:#272a32}
+.material-example-art{position:absolute;inset:0;overflow:hidden;background:#282b34}.material-example-art i{position:absolute;display:block;width:76%;height:70%;border:1px solid #777481;border-radius:14px;transform:rotate(-17deg);left:-15%;top:5%;background:#505361}.material-example-art i:nth-child(2){left:30%;top:36%;background:color-mix(in srgb,var(--cyan) 30%,#3b3f4a);transform:rotate(24deg)}.material-example-art i:nth-child(3){left:57%;top:-23%;background:#707480;transform:rotate(-28deg)}
+.material-example-panel{position:relative;z-index:1;width:71%;height:98px;background:#252832;border:1px solid #8d8b98;border-radius:8px;padding:13px;display:flex;flex-direction:column;gap:5px;box-shadow:0 5px 16px #1114}
+.material-example-panel strong{font-size:12px;color:#eef0f3}.material-example-panel small{font-size:10px;color:#c2c6d0}.material-example-dot{width:8px;height:8px;border-radius:2px;background:var(--cyan)}.material-example-panel>div{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:6px}.material-example-panel>div i{height:9px;border:1px solid #777987;border-radius:2px;background:#6d708335}.material-example-panel>div i:first-child{background:color-mix(in srgb,var(--cyan) 27%,#3b404c);border-color:var(--cyan)}
+.material-controls{grid-column:span 7;display:flex;flex-direction:column;gap:10px}
+.material-range{display:flex;flex-direction:column;gap:6px}.material-range>span{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#e0e3ea}.material-range strong{font-size:12px;font-weight:600}.material-range output{font-size:12px;color:#c5c9d4;font-variant-numeric:tabular-nums}
+.material-range input{width:100%;margin:0;height:18px;accent-color:var(--cyan);cursor:pointer}.material-range input:disabled{opacity:.4;cursor:not-allowed}.material-range input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.material-controls p{font-size:11px!important;line-height:1.5!important;color:#b8becc;margin:0}
+.wallpaper-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.wallpaper-gallery-head h3{margin:0 0 5px}.wallpaper-gallery-head p{margin:0;color:#b8bdc9;font-size:12px;line-height:1.5}
+.wallpaper-gallery-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;min-width:0}
+.gallery-image-stage{grid-column:span 8;position:relative;border-radius:9px;border:1px solid #454a56;background:#171a20;overflow:hidden;aspect-ratio:16/9;min-width:0;display:grid;place-items:center}
+.gallery-image-stage>img{display:block;width:100%;height:100%;object-fit:contain;background:#111318}
+.gallery-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;border:0;background:transparent;color:#c4cad6;cursor:pointer;padding:20px;text-align:center}.gallery-empty:hover{background:#20242c}.gallery-empty>svg{color:#a9a3bf}.gallery-empty strong{font-size:14px}.gallery-empty small{font-size:12px;line-height:1.5;color:#aeb4c2;max-width:36ch}
+.gallery-selection{position:absolute;bottom:0;left:0;right:0;background:#13151eea;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:7px;color:#e5e7ef;font-size:12px}.gallery-selection span{max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-selection small{color:#c0c5d0;font-size:10px}
+.gallery-thumbs{grid-column:span 4;display:flex;flex-direction:column;gap:8px;min-width:0}
+.gallery-thumb{display:grid;grid-template-columns:62px minmax(0,1fr) 16px;align-items:center;gap:9px;min-height:52px;border:1px solid #414652;background:#242730;color:#dfe2eb;border-radius:7px;text-align:left;padding:6px;cursor:pointer}
+.gallery-thumb.selected{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,#242730)}.gallery-thumb>img{width:62px;height:38px;object-fit:cover;border-radius:4px}.gallery-thumb>svg:first-child{margin:auto;color:#b4b7c4}.gallery-thumb>span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-thumb>svg:last-child{color:var(--cyan)}
+.gallery-add,.gallery-clear{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px;border-radius:7px;border:1px dashed #555a68;background:#17191c;color:#bbc1cd;cursor:pointer;font-size:12px}.gallery-add:hover,.gallery-clear:hover{border-color:var(--cyan);color:#e9eaf0}.gallery-clear{border-style:solid;margin-top:auto}
+.gallery-controls{display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap}.gallery-controls>span{font-size:12px;color:#aeb4c1}
+.gallery-status{font-size:12px;color:#b4b9c7;line-height:1.5;margin:10px 0 0}
+@media(max-width:900px){.material-example{grid-column:span 5}.material-controls{grid-column:span 7}.gallery-thumb{grid-template-columns:43px minmax(0,1fr) 14px;gap:6px}.gallery-thumb>img{width:43px;height:32px}}
+@media(max-width:620px){.material-example,.material-controls,.gallery-image-stage,.gallery-thumbs{grid-column:span 12}.wallpaper-gallery-head{align-items:flex-start;flex-direction:column}.gallery-image-stage{aspect-ratio:4/3}.gallery-thumb{grid-template-columns:62px minmax(0,1fr) 16px}.gallery-thumb>img{width:62px;height:38px}}
+
+/* An imported thumbnail may be used as an app-only backdrop, independently of Windows wallpaper. */
+.app-shell{--surface-rgb:18,20,22}
+.app-shell[data-skin=material]{--surface-rgb:32,36,44}
+.app-shell[data-skin=windows]{--surface-rgb:30,34,42}
+.app-shell[data-skin=arcade]{--surface-rgb:25,28,34}
+.app-shell[data-skin=neo]{--surface-rgb:26,30,37}
+.app-shell[data-skin=nothing]{--surface-rgb:23,25,31}
+.app-shell[data-skin=matte]{--surface-rgb:27,30,35}
+.app-shell:not(.low-power):not(.no-glass)[data-skin] .glass-panel:not(.sidebar){background:rgba(var(--surface-rgb),var(--glass-alpha,.88));backdrop-filter:blur(var(--glass-blur,8px))}
+.app-shell.has-app-backdrop::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(#1012168c,#10121694),var(--app-wallpaper);background-size:cover;background-position:center;filter:brightness(var(--preview-brightness,1))}
+.gallery-remove-background{margin-left:auto}
+/* Keep the two distinct wallpaper actions together and remove a redundant divider. */
+.material-tuning{border-top:0;margin-top:18px;padding-top:0}
+.app-shell .wallpaper-card .gallery-controls .primary-action{width:auto;margin:0;flex-shrink:0}
+.app-shell .wallpaper-card .gallery-controls .secondary-action{margin:0;flex-shrink:0}
+.gallery-controls>span{flex:1;min-width:185px}
+.gallery-controls .gallery-remove-background{margin-left:0}

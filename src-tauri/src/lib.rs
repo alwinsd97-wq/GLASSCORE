@@ -233,6 +233,46 @@ fn save_settings(app: tauri::AppHandle, state: State<'_, SettingsState>, setting
 }
 
 
+const MAX_WALLPAPER_PREVIEW_BYTES: u64 = 8 * 1024 * 1024;
+
+fn wallpaper_header_matches(extension: &str, bytes: &[u8]) -> bool {
+    match extension {
+        "jpg" | "jpeg" => bytes.starts_with(&[0xff, 0xd8, 0xff]),
+        "png" => bytes.starts_with(&[137, 80, 78, 71, 13, 10, 26, 10]),
+        "bmp" => bytes.starts_with(b"BM"),
+        _ => false,
+    }
+}
+
+// The trusted renderer calls this after the local image dialog. The helper checks
+// format/size and never enables a broad asset-protocol scope or uploads the bytes.
+fn read_wallpaper_preview_bytes(path: &str) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let file = Path::new(path);
+    let extension = file.extension().and_then(|value| value.to_str()).unwrap_or("").to_ascii_lowercase();
+    if !["jpg", "jpeg", "png", "bmp"].contains(&extension.as_str()) || !file.is_file() {
+        return Err("Choose a local JPG, PNG or BMP image.".into());
+    }
+    let handle = fs::File::open(file).map_err(|e| format!("Could not read image: {e}"))?;
+    let metadata = handle.metadata().map_err(|e| e.to_string())?;
+    if !metadata.is_file() || metadata.len() > MAX_WALLPAPER_PREVIEW_BYTES {
+        return Err("Images over 8 MB can be applied but are not previewed.".into());
+    }
+    let mut bytes = Vec::new();
+    handle.take(MAX_WALLPAPER_PREVIEW_BYTES + 1).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    if bytes.len() as u64 > MAX_WALLPAPER_PREVIEW_BYTES || !wallpaper_header_matches(&extension, &bytes) {
+        return Err("The image format is invalid or its size is too large.".into());
+    }
+    Ok(bytes)
+}
+
+#[tauri::command]
+async fn read_wallpaper_preview(path: String) -> Result<tauri::ipc::Response, String> {
+    let bytes = tauri::async_runtime::spawn_blocking(move || read_wallpaper_preview_bytes(&path))
+        .await.map_err(|e| format!("Could not complete image preview: {e}"))??;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 #[tauri::command]
 fn set_desktop_wallpaper(path: String) -> Result<(), String> {
     let file = Path::new(&path);
@@ -242,6 +282,13 @@ fn set_desktop_wallpaper(path: String) -> Result<(), String> {
     let extension = file.extension().and_then(|v| v.to_str()).unwrap_or("").to_ascii_lowercase();
     if !["jpg", "jpeg", "png", "bmp"].contains(&extension.as_str()) {
         return Err("Choose a JPG, JPEG, PNG, or BMP image.".into());
+    }
+    // A supported extension alone is not enough; reject disguised non-image files.
+    use std::io::Read;
+    let mut header = Vec::new();
+    fs::File::open(file).map_err(|e| e.to_string())?.take(8).read_to_end(&mut header).map_err(|e| e.to_string())?;
+    if !wallpaper_header_matches(&extension, &header) {
+        return Err("The selected file is not a valid image of that format.".into());
     }
     #[cfg(windows)]
     {
@@ -623,8 +670,11 @@ pub fn run() {
                     eprintln!("GLASSCORE startup registration could not be restored: {error}");
                 }
             }
-            let mut system = System::new_all();
-            system.refresh_all();
+            // Only CPU and memory are exposed by the UI. Avoid enumerating every process
+            // or collecting unrelated system information on startup.
+            let mut system = System::new();
+            system.refresh_cpu_usage();
+            system.refresh_memory();
             app.manage(SettingsState(Mutex::new(settings)));
             app.manage(SystemState(Mutex::new(system)));
             let shortcut_path = launcher_shortcut_path(app.handle()).map_err(std::io::Error::other)?;
@@ -665,6 +715,8 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
+                // Floating widgets should close normally, independently of the main window.
+                if window.label() != "main" { return; }
                 let minimize_to_tray = window
                     .app_handle()
                     .state::<SettingsState>()
@@ -675,10 +727,15 @@ pub fn run() {
                 if minimize_to_tray {
                     api.prevent_close();
                     let _ = window.hide();
+                } else {
+                    // Closing the main window must quit even if a widget is open, so the tray
+                    // cannot leave a background process with no main window to restore.
+                    api.prevent_close();
+                    window.app_handle().exit(0);
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![get_settings, save_settings, get_system_snapshot, set_desktop_wallpaper, get_launcher_items, get_launcher_favorites, save_launcher_favorites, get_launcher_recent, clear_launcher_recent, record_launcher_launch, launch_item, list_open_windows, arrange_window, apply_windows_preset, restore_windows_backup, get_launcher_hotkey, set_launcher_hotkey, get_lively_status, set_animated_wallpaper, set_lively_playback])
+        .invoke_handler(tauri::generate_handler![get_settings, save_settings, get_system_snapshot, read_wallpaper_preview, set_desktop_wallpaper, get_launcher_items, get_launcher_favorites, save_launcher_favorites, get_launcher_recent, clear_launcher_recent, record_launcher_launch, launch_item, list_open_windows, arrange_window, apply_windows_preset, restore_windows_backup, get_launcher_hotkey, set_launcher_hotkey, get_lively_status, set_animated_wallpaper, set_lively_playback])
         .run(tauri::generate_context!())
         .expect("error while running GLASSCORE");
 }
@@ -709,6 +766,34 @@ fn tray_icon_pixels() -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::AppSettings;
+
+    #[test]
+    fn wallpaper_preview_checks_format_headers() {
+        assert!(super::wallpaper_header_matches("png", &[137, 80, 78, 71, 13, 10, 26, 10, 0]));
+        assert!(super::wallpaper_header_matches("jpeg", &[0xff, 0xd8, 0xff, 0]));
+        assert!(super::wallpaper_header_matches("bmp", b"BMtest"));
+        assert!(!super::wallpaper_header_matches("jpg", b"<html>"));
+        assert!(!super::wallpaper_header_matches("png", b"BMtest"));
+        assert!(!super::wallpaper_header_matches("svg", b"<svg>"));
+    }
+
+    #[test]
+    fn wallpaper_preview_rejects_disguised_and_oversized_files() {
+        let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let dir = std::env::temp_dir().join(format!("glasscore-preview-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let valid = dir.join("valid.png");
+        let fake = dir.join("disguised.png");
+        let large = dir.join("large.bmp");
+        std::fs::write(&valid, [137, 80, 78, 71, 13, 10, 26, 10, 0]).unwrap();
+        std::fs::write(&fake, b"<html>not an image</html>").unwrap();
+        std::fs::File::create(&large).unwrap().set_len(super::MAX_WALLPAPER_PREVIEW_BYTES + 1).unwrap();
+        let accepted = super::read_wallpaper_preview_bytes(valid.to_str().unwrap()).is_ok();
+        let fake_rejected = super::read_wallpaper_preview_bytes(fake.to_str().unwrap()).is_err();
+        let large_rejected = super::read_wallpaper_preview_bytes(large.to_str().unwrap()).is_err();
+        std::fs::remove_dir_all(dir).unwrap();
+        assert!(accepted && fake_rejected && large_rejected);
+    }
 
     #[test]
     fn defaults_are_safe_and_lightweight() {
