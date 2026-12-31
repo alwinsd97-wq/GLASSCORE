@@ -1,12 +1,12 @@
-import { ArrowUpRight, AudioWaveform, Command, Focus, Layers3, MonitorUp, Moon, Zap, Cpu, Activity, Check, Wallpaper, Grid2X2, AppWindow, Star, Search, X, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Command, Focus, Layers3, MonitorUp, Moon, Cpu, Activity, Check, Wallpaper, Grid2X2, AppWindow, Star, Search, X, type LucideIcon } from 'lucide-react';
 import { HeroLight } from './HeroLight';
 import { useEffect, useRef, useState } from 'react';
 
-export type WorkspaceScene = { id: string; name: string; subtitle: string; skin: 'liquid' | 'cyberpunk' | 'matte'; accent: 'violet' | 'cyan' | 'amber'; glass: boolean; lowPower: boolean; icon: LucideIcon };
+export type WorkspaceScene = { id: string; name: string; subtitle: string; skin: 'liquid' | 'cyberpunk' | 'matte'; accent: 'violet'; glass: boolean; lowPower: boolean; icon: LucideIcon };
 export const scenes: WorkspaceScene[] = [
-  { id: 'studio', name: 'Studio', subtitle: 'Soft violet glass', skin: 'liquid', accent: 'violet', glass: true, lowPower: false, icon: Layers3 },
-  { id: 'night', name: 'After hours', subtitle: 'Cool, electric cyan', skin: 'cyberpunk', accent: 'cyan', glass: true, lowPower: false, icon: Moon },
-  { id: 'focus', name: 'Quiet focus', subtitle: 'Low-power matte', skin: 'matte', accent: 'amber', glass: false, lowPower: true, icon: Focus },
+  { id: 'studio', name: 'Frosted', subtitle: 'Translucent surfaces', skin: 'liquid', accent: 'violet', glass: true, lowPower: false, icon: Layers3 },
+  { id: 'night', name: 'Dark', subtitle: 'Solid, dark surfaces', skin: 'cyberpunk', accent: 'violet', glass: false, lowPower: false, icon: Moon },
+  { id: 'focus', name: 'Low power', subtitle: 'Matte, reduced motion', skin: 'matte', accent: 'violet', glass: false, lowPower: true, icon: Focus },
 ];
 
 type Tool = { id: string; title: string; detail: string; icon: LucideIcon };
@@ -17,9 +17,9 @@ type OverviewProps = {
   accent: string; glassEffects: boolean; focusTime: string; focusRunning: boolean; completed: number; tasks: number; now: Date;
 };
 const studioTools = [
-  { id: 'wallpaper', name: 'Wallpaper', note: 'Make the desktop your own', icon: Wallpaper },
-  { id: 'windows', name: 'Window layouts', note: 'A place for every window', icon: AppWindow },
-  { id: 'widgets', name: 'Widget studio', note: 'Build a lighter desktop', icon: Grid2X2 },
+  { id: 'wallpaper', name: 'Wallpaper', note: 'Set a desktop background', icon: Wallpaper },
+  { id: 'windows', name: 'Window layouts', note: 'Arrange open windows', icon: AppWindow },
+  { id: 'widgets', name: 'Widgets', note: 'Clock, date and resources', icon: Grid2X2 },
 ];
 
 export function WorkspaceStudio({ tools, onNavigate, pins, togglePin, currentScene, onScene, sceneBusy, connected, native, cpu, memory, memoryDetail, lowPower, accent, glassEffects, focusTime, focusRunning, completed, tasks, now }: OverviewProps) {
@@ -38,50 +38,62 @@ export function WorkspaceStudio({ tools, onNavigate, pins, togglePin, currentSce
   }, [lowPower]);
   const clock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   const pinned = pins.map(id => tools.find(tool => tool.id === id)).filter((tool): tool is Tool => Boolean(tool));
+  const profileName = scenes.find(scene => scene.id === currentScene)?.name ?? 'Custom';
   return <div ref={studioRef} className="workspace-studio">
-    <div className="studio-intro"><span>WORKSPACE / 01</span><span><i/> {connected ? 'Windows core connected' : native ? 'Native core unavailable' : 'Browser preview'} · Local only</span></div>
     <section className="studio-hero studio-reveal" aria-labelledby="studio-title">
       <div className="studio-hero-copy">
-        <span className="studio-index"><i/> PERSONAL DESKTOP STUDIO</span>
-        <h1 id="studio-title">Make it<br/><em>yours.</em></h1>
-        <p>A calmer, more capable Windows workspace. Shape the details, find your tools, and get back to what matters.</p>
+        <h1 id="studio-title">Your workspace</h1>
+        <p>Change appearance, open apps and organise your desktop from one place.</p>
         <div className="studio-actions">
-          <button className="studio-cta" onClick={() => onNavigate('glass')}>Customize your desktop <ArrowUpRight size={18}/></button>
+          <button className="studio-cta" onClick={() => onNavigate('glass')}>Appearance <ArrowUpRight size={16}/></button>
           <button className="studio-link" onClick={() => onNavigate('launcher')}><Command size={15}/> Open launcher</button>
         </div>
+        <div className="studio-profile-status"><span className="studio-accent-swatch"/><strong>{profileName}</strong><span>·</span><span>{lowPower ? 'Low power' : 'Balanced performance'}</span></div>
       </div>
       <div className="studio-art" aria-hidden="true">
         <HeroLight enabled={!lowPower && glassEffects} accent={accent}/>
-        <div className="studio-orbit orbit-a"/><div className="studio-orbit orbit-b"/><div className="studio-glassplate plate-back"/><div className="studio-glassplate plate-front">
-          <AudioWaveform size={46} strokeWidth={1.3}/><span>GLASS<br/>CORE.</span><i/>
+        <div className="studio-window-preview">
+          <div className="preview-titlebar"><Layers3 size={13}/><span>GLASSCORE</span><div className="preview-window-buttons"><i/><i/><i/></div></div>
+          <div className="preview-window-body">
+            <div className="preview-sidebar"><i/><i/><i/><i/></div>
+            <div className="preview-workspace">
+              <span className="preview-clock-label">Local time</span>
+              <strong>{clock}</strong>
+              <small>{now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</small>
+              <div className="preview-panel-row"><i/><i/></div>
+            </div>
+          </div>
+          <div className="preview-status"><i/> {glassEffects ? 'Frosted surfaces' : 'Solid surfaces'}</div>
         </div>
-        <div className="studio-art-clock"><span>LOCAL TIME</span><strong>{clock}</strong><small>{now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</small></div>
-        <span className="studio-art-note">FORM / FUNCTION &nbsp; 01</span>
+        <span className="studio-art-note">App appearance preview</span>
       </div>
     </section>
-    <section className="studio-area studio-reveal" aria-labelledby="scene-title">
-      <div className="studio-section-heading"><div><span>01 / ATMOSPHERE</span><h2 id="scene-title">Choose your scene.</h2></div><small>App appearance only</small></div>
-      <div className="studio-scenes">
-        {scenes.map(scene => { const Icon = scene.icon; const active = currentScene === scene.id; return <button disabled={sceneBusy} type="button" key={scene.id} className={'scene-tile scene-' + scene.id + (active ? ' selected' : '')} aria-pressed={active} onClick={() => onScene(scene)}>
-          <div className="scene-art"><span/><span/><Icon size={20}/></div><div><strong>{scene.name}</strong><small>{scene.subtitle}</small></div>{active ? <Check size={16}/> : <ArrowUpRight size={15}/>}
-        </button>; })}
-      </div>
-    </section>
+
     <section className="studio-area studio-workbench studio-reveal" aria-labelledby="workbench-title">
-      <div className="studio-section-heading"><div><span>02 / WORKBENCH</span><h2 id="workbench-title">Pick up where you left off.</h2></div><small>Real tools, no cloud</small></div>
+      <div className="studio-section-heading"><h2 id="workbench-title">At a glance</h2></div>
       <div className="studio-work-grid">
-        <button className="studio-focus" onClick={() => onNavigate('focus')}><div><span><Focus size={16}/> FOCUS</span><strong>{focusTime}</strong><small>{focusRunning ? 'Session in progress' : 'Ready for your next session'} · {completed}/{tasks} tasks finished</small></div><ArrowUpRight size={19}/></button>
-        <div className="studio-system"><div className="studio-system-top"><span><MonitorUp size={17}/> SYSTEM STATUS</span><small>{connected ? 'Live when sampled' : 'Preview'}</small></div>
+        <button className="studio-focus" onClick={() => onNavigate('focus')}><div><span><Focus size={16}/> Focus timer</span><strong>{focusTime}</strong><small>{focusRunning ? 'Session running' : 'Ready'} · {completed}/{tasks} tasks complete</small></div><ArrowUpRight size={17}/></button>
+        <div className="studio-system"><div className="studio-system-top"><span><MonitorUp size={16}/> System resources</span><small>{connected ? 'Local readings' : 'Windows app only'}</small></div>
           <div className="studio-meter-row"><span><Cpu size={15}/> CPU</span><strong>{cpu === null ? '—' : Math.round(cpu) + '%'}</strong><div className="studio-meter"><i style={{ width: (cpu === null ? 0 : Math.min(100, Math.max(0, cpu))) + '%' }}/></div></div>
           <div className="studio-meter-row"><span><Activity size={15}/> RAM</span><strong>{memory === null ? '—' : Math.round(memory) + '%'}</strong><div className="studio-meter"><i style={{ width: (memory === null ? 0 : Math.min(100, Math.max(0, memory))) + '%' }}/></div></div>
-          <small>{cpu === null ? 'Live readings require the Windows core.' : memoryDetail} · {lowPower ? 'Low power' : 'Balanced'}</small>
+          <small>{cpu === null ? (native ? 'Windows system readings are unavailable.' : 'Open the Windows app to see live readings.') : memoryDetail} {cpu !== null && (lowPower ? ' · 10-second refresh' : '')}</small>
         </div>
       </div>
       <div className="studio-quick-grid">{studioTools.map(tool => { const Icon = tool.icon; return <button key={tool.id} onClick={() => onNavigate(tool.id)}><Icon size={21}/><div><strong>{tool.name}</strong><small>{tool.note}</small></div><ArrowUpRight size={15}/></button>; })}</div>
     </section>
+
+    <section className="studio-area studio-reveal" aria-labelledby="scene-title">
+      <div className="studio-section-heading"><h2 id="scene-title">Appearance profiles</h2><small>Changes GLASSCORE only</small></div>
+      <div className="studio-scenes">
+        {scenes.map(scene => { const Icon = scene.icon; const active = currentScene === scene.id; return <button disabled={sceneBusy} type="button" key={scene.id} className={'scene-tile scene-' + scene.id + (active ? ' selected' : '')} aria-pressed={active} onClick={() => onScene(scene)}>
+          <div className="scene-art"><span/><span/><Icon size={19}/></div><div><strong>{scene.name}</strong><small>{scene.subtitle}</small></div>{active ? <Check size={16}/> : <ArrowUpRight size={14}/>}
+        </button>; })}
+      </div>
+    </section>
     <section className="studio-area studio-reveal" aria-labelledby="pin-title">
-      <div className="studio-section-heading"><div><span>03 / SHORTCUTS</span><h2 id="pin-title">Your favorites.</h2></div><small><Star size={12}/> {pins.length}/5 pinned</small></div>
-      {pinned.length ? <div className="studio-pinned">{pinned.map(tool => <button key={tool.id} onClick={() => onNavigate(tool.id)}><tool.icon size={18}/><span>{tool.title}</span><ArrowUpRight size={15}/></button>)}</div> : <p className="studio-empty">Pin up to five tools from the library below.</p>}
+      <div className="studio-section-heading"><h2 id="pin-title">Pinned tools</h2><small><Star size={12}/> {pins.length} of 5</small></div>
+      {pinned.length ? <div className="studio-pinned">{pinned.map(tool => <button key={tool.id} onClick={() => onNavigate(tool.id)}><tool.icon size={17}/><span>{tool.title}</span><ArrowUpRight size={14}/></button>)}</div> : <p className="studio-empty">Pin up to five tools from the list below.</p>}
+      <h3 className="studio-library-heading">All tools</h3>
       <div className="studio-tool-library">{tools.map(tool => <div key={tool.id} className="studio-tool-row"><button className="studio-tool-open" onClick={() => onNavigate(tool.id)}><tool.icon size={17}/><div><strong>{tool.title}</strong><small>{tool.detail}</small></div></button><button className="studio-pin" type="button" aria-label={(pins.includes(tool.id) ? 'Unpin ' : 'Pin ') + tool.title} aria-pressed={pins.includes(tool.id)} disabled={!pins.includes(tool.id) && pins.length >= 5} onClick={() => togglePin(tool.id)}><Star size={17} fill={pins.includes(tool.id) ? 'currentColor' : 'none'}/></button></div>)}</div>
     </section>
   </div>;
@@ -97,12 +109,13 @@ export function CommandPalette({ tools, onNavigate, onClose }: { tools: Tool[]; 
   useEffect(() => { dialog.current?.querySelector('.studio-palette-list .selected')?.scrollIntoView({ block: 'nearest' }); }, [selected]);
   const choose = (id: string) => { onNavigate(id); onClose(); };
   return <dialog ref={dialog} className="studio-palette" aria-label="Search GLASSCORE tools" onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (event.target === dialog.current) onClose(); }}>
-    <div className="studio-palette-header"><Search size={22}/><input ref={search} value={query} aria-label="Search tools" placeholder="Find anything in GLASSCORE…" onChange={event => { setQuery(event.target.value); setSelected(0); }} onKeyDown={event => {
+    <div className="studio-palette-header"><Search size={22}/><input ref={search} value={query} aria-label="Search tools" placeholder="Search tools…" onChange={event => { setQuery(event.target.value); setSelected(0); }} onKeyDown={event => {
       if (event.key === 'ArrowDown' && results.length) { event.preventDefault(); setSelected((selected + 1) % results.length); }
       if (event.key === 'ArrowUp' && results.length) { event.preventDefault(); setSelected((selected + results.length - 1) % results.length); }
       if (event.key === 'Enter' && results[selected]) { event.preventDefault(); choose(results[selected].id); }
     }}/><button onClick={onClose} aria-label="Close search"><X size={18}/></button></div>
     <div className="studio-palette-list" aria-live="polite">{results.length ? results.map((tool, i) => <button key={tool.id} className={selected === i ? 'selected' : ''} onClick={() => choose(tool.id)}><tool.icon size={19}/><div><strong>{tool.title}</strong><small>{tool.detail}</small></div><ArrowUpRight size={15}/></button>) : <p>No tools match your search.</p>}</div>
-    <footer><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></footer>
+    <footer><span>↑ ↓ Move</span><span>Enter Open</span><span>Esc Close</span></footer>
   </dialog>;
 }
+

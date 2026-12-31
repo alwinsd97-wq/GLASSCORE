@@ -1,4 +1,12 @@
-## Unreleased — Animated wallpaper integration
+## 1.11.1 — Desktop interface and reliability pass (review)
+
+- Simplified the Overview and retained WebGL in a compact appearance preview; real tools and status occupy the main screen.
+- Grouped navigation and replaced ambiguous theme labels with direct, familiar language. Kept all existing appearance options and saved identifiers.
+- Used one subdued accent, neutral surfaces, clearer controls and the existing responsive grid and reduced-motion behavior.
+- Validated saved settings, tasks, notices and clipboard records before render; preserved valid entries, ignored corrupt or duplicate records, and reported failed setting writes.
+- Routed quick actions through common navigation and fixed duplicate captures of long clipboard text.
+- Added a local multi-image wallpaper gallery with bounded native image previews and an optional persistent app backdrop, kept separate from Windows wallpaper.
+- Added adjustable blur, panel opacity, backdrop brightness and a five-minute focus/break preset.
 
 ## 1.11.0 — Workspace Studio (review)
 
@@ -9,6 +17,8 @@
 - Corrected elapsed-time focus timer handling, stale telemetry, low-power polling and native floating-widget versus main-window close behavior.
 - Added a cross-platform dependency lockfile and reproducible frontend install in Windows CI.
 
+
+## Unreleased — Animated wallpaper integration
 
 - Added optional animated wallpaper selection and playback controls through Lively's documented command-line interface.
 - Added local media extension validation and safe process invocation without shell command interpolation.
