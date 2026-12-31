@@ -1,29 +1,46 @@
 # GLASSCORE
 
-A local-first Windows desktop customization environment built with **Rust, Tauri 2, React and TypeScript**. GLASSCORE combines a cyberpunk / Liquid Glass interface with desktop widgets, wallpaper controls, window layouts, a power launcher, focus tools, quick actions and carefully scoped Windows integrations.
+**A local desktop control app for Windows.** Manage appearance, app shortcuts, window layouts, widgets and focus tasks in one place.
+
+![GLASSCORE Workspace Studio browser preview](docs/workspace-studio.jpg)
+
+*Screenshot of the 1.11.1 review build in browser mode. Live readings and Windows controls need the installed desktop app.*
+
+Built with **Rust, Tauri 2, React and TypeScript**. Preferences and task data stay on the device; no account is required.
 
 ## Source status
 
 The application source is in this repository:
 
 - React interface: `src/App.tsx`
-- Visual system: `src/styles.css`
+- Visual system: `src/styles.css` and `src/professional.css`
+- Overview and WebGL material preview: `src/WorkspaceStudio.tsx` and `src/HeroLight.tsx`
 - Rust / Tauri backend: `src-tauri/src/lib.rs`
 - Tauri entry point: `src-tauri/src/main.rs`
 
-## Current release: 1.10.2
+## Review build: 1.11.1
+
+The review build introduces a smaller appearance preview, grouped navigation, a responsive layout, three one-click appearance profiles, adjustable glass material, a local wallpaper gallery, five pinned tools and keyboard search. The preview uses a lightweight WebGL light field when available, with a static fallback. Low-power mode reduces CPU/RAM polling and motion. Saved data is validated before rendering, and a failed preference save is reported where it happens.
+
+**Quick start for contributors:** download a Windows installer from a successful [GitHub Actions build](https://github.com/alwinsd97-wq/GLASSCORE/actions) (sign into GitHub; artifacts are retained for 14 days) or build from source below. This review branch is not a published stable release. The previous stable source remains 1.10.2 on main until reviewed.
+
+**Browser-only preview**: from source, run `npm ci` and `npm run dev`. Press Ctrl+K to search tools, switch appearance profiles, tune glass, import an app backdrop, pin tools, and use Focus & tasks locally. Changing actual Windows wallpaper, local app launching, real system telemetry, and snapping application windows need the Windows installer.
+
+See [Workspace Studio verification and native smoke checklist](docs/WORKSPACE_STUDIO.md) before merging.
+
+
 
 ### Implemented foundations
 
 - Desktop dashboard and system telemetry.
-- Eight appearance profiles and configurable accents.
-- Static wallpaper selection and apply.
+- Eight visual styles, one selected accent and local blur/opacity/backdrop brightness controls.
+- Local wallpaper gallery for up to four selected images; small previews are resized and retained only as needed. Choose an image as the GLASSCORE app backdrop or apply the original selected file to Windows separately. No third-party images are bundled.
 - Optional animated wallpaper selection and playback controls through the official Lively command-line interface; Lively must be installed separately.
 - In-app widget panels plus a separate always-on-top floating desktop widget window, local calendar and clock.
-- Power Launcher with local shortcut discovery, favourites, recents and global hotkey.
+- App launcher with local shortcut discovery, favourites, recents and global hotkey.
 - Native window enumeration and layout presets, including remembered layouts.
 - Reversible Windows appearance presets with registry backup and restore.
-- Focus timer, local tasks, quick actions and manual clipboard vault.
+- Focus timer, local tasks, quick actions and manual clipboard history.
 - System tray with show/quit and optional minimize-to-tray.
 - Optional per-user Windows sign-in startup registration, reversible from settings and limited to the installed release build.
 - Browser preview with native-only features clearly gated.
@@ -43,7 +60,7 @@ A successful CI build is not the same as runtime validation. Windows compatibili
 Requirements: Windows 10 1709+ or Windows 11, WebView2 Runtime, Node.js 20.19+ or 22.12+, Rust stable with MSVC, and Visual Studio Build Tools with Desktop development with C++.
 
 ```powershell
-npm install
+npm ci
 npm run build
 npm run tauri:dev
 ```
