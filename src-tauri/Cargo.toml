@@ -1,6 +1,6 @@
 [package]
 name = "glasscore"
-version = "1.10.2"
+version = "1.11.0"
 description = "A modular Windows desktop customization command centre"
 authors = ["GLASSCORE contributors"]
 edition = "2021"

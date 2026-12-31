@@ -1,5 +1,14 @@
 ## Unreleased — Animated wallpaper integration
 
+## 1.11.0 — Workspace Studio (review)
+
+- Replaced the metrics-first Overview with a task-first studio, original code-drawn glass artwork, functional entry points and real local status.
+- Added three reversible app appearance scenes, persistent favorites and Ctrl/Cmd+K command search.
+- Gave existing modules compact headers, readable controls, keyboard affordances and a reserved dock area.
+- Corrected elapsed-time focus timer handling, stale telemetry, low-power polling and native floating-widget versus main-window close behavior.
+- Added a cross-platform dependency lockfile and reproducible frontend install in Windows CI.
+
+
 - Added optional animated wallpaper selection and playback controls through Lively's documented command-line interface.
 - Added local media extension validation and safe process invocation without shell command interpolation.
 - Kept Lively as a separate dependency; GLASSCORE does not bundle or copy its source or assets.

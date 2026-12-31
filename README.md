@@ -1,5 +1,11 @@
 # GLASSCORE
 
+**Make Windows feel like yours.** A personal desktop studio that brings appearance, tools and focus together without a cloud account.
+
+![GLASSCORE Workspace Studio browser preview](docs/workspace-studio.jpg)
+
+*Screenshot of the 1.11.0 review build. The browser preview does not fabricate native system readings or modify Windows settings.*
+
 A local-first Windows desktop customization environment built with **Rust, Tauri 2, React and TypeScript**. GLASSCORE combines a cyberpunk / Liquid Glass interface with desktop widgets, wallpaper controls, window layouts, a power launcher, focus tools, quick actions and carefully scoped Windows integrations.
 
 ## Source status
@@ -11,7 +17,17 @@ The application source is in this repository:
 - Rust / Tauri backend: `src-tauri/src/lib.rs`
 - Tauri entry point: `src-tauri/src/main.rs`
 
-## Current release: 1.10.2
+## Review build: 1.11.0
+
+The next release candidate adds an editorial Workspace Studio, three one-click app appearance scenes, five persistent favorite tool shortcuts, a keyboard-first command palette, and compact module pages. It also reduces CPU/RAM polling in low-power mode and fixes floating-widget versus main-window close behavior.
+
+**Quick start for contributors:** download a Windows installer from a successful [GitHub Actions build](https://github.com/alwinsd97-wq/GLASSCORE/actions) (sign into GitHub; artifacts are retained for 14 days) or build from source below. This review branch is not a published stable release. The previous stable source remains 1.10.2 on main until reviewed.
+
+**Browser-only preview**: from source, run `npm ci` and `npm run dev`. Press Ctrl+K to search tools, switch scenes, pin favorites, and use Focus & Tasks locally. Wallpaper changes, local launcher, real system telemetry, and snapping application windows need the Windows installer.
+
+See [Workspace Studio verification and native smoke checklist](docs/WORKSPACE_STUDIO.md) before merging.
+
+
 
 ### Implemented foundations
 
@@ -43,7 +59,7 @@ A successful CI build is not the same as runtime validation. Windows compatibili
 Requirements: Windows 10 1709+ or Windows 11, WebView2 Runtime, Node.js 20.19+ or 22.12+, Rust stable with MSVC, and Visual Studio Build Tools with Desktop development with C++.
 
 ```powershell
-npm install
+npm ci
 npm run build
 npm run tauri:dev
 ```

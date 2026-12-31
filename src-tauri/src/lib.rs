@@ -623,8 +623,11 @@ pub fn run() {
                     eprintln!("GLASSCORE startup registration could not be restored: {error}");
                 }
             }
-            let mut system = System::new_all();
-            system.refresh_all();
+            // Only CPU and memory are exposed by the UI. Avoid enumerating every process
+            // or collecting unrelated system information on startup.
+            let mut system = System::new();
+            system.refresh_cpu_usage();
+            system.refresh_memory();
             app.manage(SettingsState(Mutex::new(settings)));
             app.manage(SystemState(Mutex::new(system)));
             let shortcut_path = launcher_shortcut_path(app.handle()).map_err(std::io::Error::other)?;
@@ -665,6 +668,8 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
+                // Floating widgets should close normally, independently of the main window.
+                if window.label() != "main" { return; }
                 let minimize_to_tray = window
                     .app_handle()
                     .state::<SettingsState>()
@@ -675,6 +680,11 @@ pub fn run() {
                 if minimize_to_tray {
                     api.prevent_close();
                     let _ = window.hide();
+                } else {
+                    // Closing the main window must quit even if a widget is open, so the tray
+                    // cannot leave a background process with no main window to restore.
+                    api.prevent_close();
+                    window.app_handle().exit(0);
                 }
             }
         })

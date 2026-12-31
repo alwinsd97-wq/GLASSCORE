@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { WorkspaceStudio, CommandPalette, scenes, type WorkspaceScene } from './WorkspaceStudio';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -6,8 +7,8 @@ import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { open } from '@tauri-apps/plugin-dialog';
 import {
   Activity, AppWindow, ArrowUpRight, AudioWaveform, Bell, Blocks, ChevronRight,
-  Command, Cpu, Gauge, Grid2X2, HardDrive, Layers3, Search, Settings2, Play, RefreshCw,
-  ShieldCheck, Wallpaper, WandSparkles, Wifi, MonitorUp, LayoutGrid, Star, X, Maximize2,
+  Command, Gauge, Grid2X2, Layers3, Search, Settings2, Play, RefreshCw,
+  ShieldCheck, Wallpaper, WandSparkles, MonitorUp, LayoutGrid, Star, X, Maximize2,
   CalendarDays, Check, Circle, Clipboard, Copy, Focus, Minus, Pause, Plus, RotateCcw, Square, Timer, Trash2, Zap,
 } from 'lucide-react';
 
@@ -60,7 +61,13 @@ const isDesktop = () => '__TAURI_INTERNALS__' in window;
 function MainApp() {
   const [active, setActive] = useState('overview');
   const [settings, setSettings] = useState<Settings>(defaults);
-  const [query, setQuery] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [sceneBusy, setSceneBusy] = useState(false);
+  const [pins, setPins] = useState<string[]>(() => {
+    try { const saved: unknown = JSON.parse(localStorage.getItem('glasscore.pins') || 'null');
+      return Array.isArray(saved) ? [...new Set(saved.filter((id): id is string => typeof id === 'string' && id !== 'overview' && modules.some(m => m.id === id)))].slice(0, 5) : ['launcher', 'focus', 'glass'];
+    } catch { return ['launcher', 'focus', 'glass']; }
+  });
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [backendReady, setBackendReady] = useState(false);
   const [telemetryError, setTelemetryError] = useState('');
@@ -94,11 +101,12 @@ function MainApp() {
   const [windowRules, setWindowRules] = useState<WindowRule[]>(readWindowRules);
   const [tweakBusy, setTweakBusy] = useState(false);
   const [tweakStatus, setTweakStatus] = useState('');
-  const [skin, setSkin] = useState<Skin>(() => { try { const saved = localStorage.getItem('glasscore.skin') as Skin | null; return saved && skins.some((item) => item.id === saved) ? saved : 'cyberpunk'; } catch { return 'cyberpunk'; } });
+  const [skin, setSkin] = useState<Skin>(() => { try { const saved = localStorage.getItem('glasscore.skin') as Skin | null; return saved && skins.some((item) => item.id === saved) ? saved : 'liquid'; } catch { return 'liquid'; } });
   const [focusTasks, setFocusTasks] = useState<FocusTask[]>(() => { try { const value: unknown = JSON.parse(localStorage.getItem('glasscore.tasks') || '[]'); return Array.isArray(value) ? value as FocusTask[] : []; } catch { return []; } });
   const [newTask, setNewTask] = useState('');
   const [focusSeconds, setFocusSeconds] = useState(25 * 60);
   const [focusRunning, setFocusRunning] = useState(false);
+  const focusDeadline = useRef<number | null>(null);
   const [focusDuration, setFocusDuration] = useState(25);
   const [notices, setNotices] = useState<Notice[]>(() => { try { const value: unknown = JSON.parse(localStorage.getItem('glasscore.notices') || '[]'); return Array.isArray(value) ? value as Notice[] : []; } catch { return []; } });
   const [noticeOpen, setNoticeOpen] = useState(false);
@@ -106,14 +114,24 @@ function MainApp() {
   const [clipboardStatus, setClipboardStatus] = useState('Clipboard capture is manual. GLASSCORE never monitors clipboard activity in the background.');
   const [quickPanelOpen, setQuickPanelOpen] = useState(false);
   const current = modules.find((m) => m.id === active) ?? modules[0];
-  const visible = useMemo(() => modules.filter((m) => `${m.title} ${m.detail}`.toLowerCase().includes(query.toLowerCase())), [query]);
+  const navigate = useCallback((id: string) => { setActive(id); setLauncherFocusMode(false); setQuickPanelOpen(false); setNoticeOpen(false); document.querySelector('.main-area .content-wrap')?.scrollTo({ top: 0 }); }, []);
+  const togglePin = (id: string) => setPins(previous => previous.includes(id) ? previous.filter(pin => pin !== id) : previous.length < 5 ? [...previous, id] : previous);
+  useEffect(() => { try { localStorage.setItem('glasscore.pins', JSON.stringify(pins)); } catch { /* session remains usable */ } }, [pins]);
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPaletteOpen(value => !value); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const Icon = current.icon;
 
   useEffect(() => {
     if (!isDesktop()) return;
+    let disposed = false;
     let unlisten: (() => void) | undefined;
-    void listen('glasscore://open-launcher', () => { setActive('launcher'); setLauncherQuery(''); setLauncherFocusMode(true); }).then((stop) => { unlisten = stop; });
-    return () => unlisten?.();
+    void listen('glasscore://open-launcher', () => { setActive('launcher'); setLauncherQuery(''); setLauncherFocusMode(true); }).then((stop) => { if (disposed) stop(); else unlisten = stop; }).catch(() => {});
+    return () => { disposed = true; unlisten?.(); };
   }, []);
 
   useEffect(() => {
@@ -136,17 +154,24 @@ function MainApp() {
     setSettings(next);
     setSettingsSaved(false);
     if (isDesktop()) {
-      try { await invoke('save_settings', { settings: next }); setBackendReady(true); setSettingsSaved(true); return; }
+      try { await invoke('save_settings', { settings: next }); setBackendReady(true); setSettingsSaved(true); return true; }
       catch (error) {
         setSettings(previous);
         setTelemetryError('Native settings save failed: ' + String(error));
-        return;
+        return false;
       }
     }
-    try { localStorage.setItem('glasscore.settings', JSON.stringify(next)); setSettingsSaved(true); }
-    catch { setSettings(previous); setTelemetryError('Could not save settings in this browser.'); }
+    try { localStorage.setItem('glasscore.settings', JSON.stringify(next)); setSettingsSaved(true); return true; }
+    catch { setSettings(previous); setTelemetryError('Could not save settings in this browser.'); return false; }
   }, [settings]);
 
+  const currentScene = scenes.find(scene => skin === scene.skin && settings.accent_color === scene.accent && settings.glass_effects === scene.glass && settings.low_power_mode === scene.lowPower)?.id;
+  const applyScene = async (scene: WorkspaceScene) => {
+    if (sceneBusy) return;
+    setSceneBusy(true);
+    try { if (await persistSettings({ ...settings, accent_color: scene.accent, glass_effects: scene.glass, low_power_mode: scene.lowPower })) setSkin(scene.skin); }
+    finally { setSceneBusy(false); }
+  };
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
@@ -158,9 +183,12 @@ function MainApp() {
   useEffect(() => { try { localStorage.setItem('glasscore.notices', JSON.stringify(notices.slice(0, 30))); } catch { /* Local persistence is best-effort. */ } }, [notices]);
   useEffect(() => { try { localStorage.setItem('glasscore.clipboard', JSON.stringify(clipboardEntries.slice(0, 30))); } catch { /* Local persistence is best-effort. */ } }, [clipboardEntries]);
   useEffect(() => {
-    if (!focusRunning || focusSeconds <= 0) return;
-    const timer = window.setInterval(() => setFocusSeconds((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearInterval(timer);
+    if (!focusRunning || focusSeconds <= 0) { focusDeadline.current = null; return; }
+    if (focusDeadline.current === null) focusDeadline.current = Date.now() + focusSeconds * 1000;
+    const update = () => { if (focusDeadline.current !== null) setFocusSeconds(Math.max(0, Math.ceil((focusDeadline.current - Date.now()) / 1000))); };
+    const timer = window.setInterval(update, 250);
+    document.addEventListener('visibilitychange', update);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', update); };
   }, [focusRunning, focusSeconds > 0]);
   useEffect(() => {
     if (focusSeconds !== 0 || !focusRunning) return;
@@ -173,12 +201,12 @@ function MainApp() {
     let alive = true;
     const refresh = async () => {
       try { const data = await invoke<Snapshot>('get_system_snapshot'); if (alive) { setSnapshot(data); setTelemetryError(''); } }
-      catch { if (alive) setTelemetryError('System telemetry is temporarily unavailable.'); }
+      catch { if (alive) { setSnapshot(null); setTelemetryError('System telemetry is temporarily unavailable.'); } }
     };
     void refresh();
-    const timer = window.setInterval(() => { void refresh(); }, active === 'widgets' ? 5000 : 3000);
+    const timer = window.setInterval(() => { void refresh(); }, settings.low_power_mode ? 10000 : active === 'widgets' ? 5000 : 3000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [active, settings.widget_system]);
+  }, [active, settings.widget_system, settings.low_power_mode]);
 
 
   const refreshLauncher = useCallback(async () => {
@@ -391,32 +419,29 @@ function MainApp() {
     <div data-skin={skin} className={`app-shell ${settings.low_power_mode ? 'low-power' : ''} ${!settings.glass_effects ? 'no-glass' : ''} ${launcherFocusMode && active === 'launcher' ? 'launcher-focus-mode' : ''}`} style={{ '--cyan': accents.find((a) => a.id === settings.accent_color)?.hex ?? '#66e8ff' } as CSSProperties}>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <aside className="sidebar glass-panel">
-        <div className="brand-lockup"><div className="brand-mark"><AudioWaveform size={22} /></div><div><div className="brand-name">GLASS<span>CORE</span></div><div className="brand-version">DESKTOP SYSTEM / 1.10.2</div></div></div>
+        <div className="brand-lockup"><div className="brand-mark"><AudioWaveform size={22} /></div><div><div className="brand-name">GLASS<span>CORE</span></div><div className="brand-version">DESKTOP SYSTEM / 1.11.0</div></div></div>
         <div className="side-label">COMMAND DECK</div>
-        <div className="search-box"><Search size={15} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a module..." /><kbd>CTRL K</kbd></div>
-        <nav className="nav-list">{visible.map((item) => { const ItemIcon = item.icon; return <button key={item.id} className={`nav-item ${active === item.id ? 'active' : ''}`} onClick={() => setActive(item.id)}><ItemIcon size={17} /><span>{item.title}</span>{active === item.id && <span className="nav-indicator" />}</button>; })}</nav>
+        <button className="search-box" onClick={() => setPaletteOpen(true)} aria-label="Search tools, Control K"><Search size={15}/><span>Find anything…</span><kbd>CTRL K</kbd></button>
+        <nav className="nav-list">{modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} className={`nav-item ${active === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)} aria-label={item.title} title={item.title} aria-current={active === item.id ? 'page' : undefined}><ItemIcon size={17} /><span>{item.title}</span>{active === item.id && <span className="nav-indicator" />}</button>; })}</nav>
         <div className="sidebar-bottom"><div className="system-status"><span className="status-dot" /><div><strong>LOCAL SYSTEM</strong><small>{backendReady ? 'Rust core connected' : 'Browser preview mode'}</small></div><ShieldCheck size={16} /></div><div className="sidebar-foot">WINDOWS 10 / 11 <span>•</span> RUST CORE</div></div>
       </aside>
       <main className="main-area">
         <header className="topbar"><div className="breadcrumb" data-tauri-drag-region><span>GLASSCORE</span><ChevronRight size={13} /><strong>{current.title.toUpperCase()}</strong></div><button className="dynamic-island" onClick={() => setQuickPanelOpen((value) => !value)} aria-expanded={quickPanelOpen}><span className="island-signal"/><span className="island-label">GLASSCORE</span><span className="island-divider"/><span className="island-time">{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</span><span className="island-expand">{quickPanelOpen ? '−' : '+'}</span></button><div className="top-actions"><span className="runtime-pill"><span className="status-dot" /> {backendReady ? 'NATIVE MODE' : 'PREVIEW MODE'}</span><button className={`icon-button ${noticeOpen ? 'is-active' : ''}`} aria-label="Notifications" onClick={() => setNoticeOpen((value) => !value)}><Bell size={17}/>{notices.length > 0 && <i className="notice-count">{notices.length > 9 ? '9+' : notices.length}</i>}</button><button className="icon-button" aria-label="Performance settings" onClick={() => setActive('performance')}><Settings2 size={17} /></button><div className="avatar">GC</div>{isDesktop() && <div className="window-chrome" aria-label="Window controls"><button onClick={() => void getCurrentWindow().minimize()} aria-label="Minimize window" title="Minimize"><Minus size={14}/></button><button onClick={() => void getCurrentWindow().toggleMaximize()} aria-label="Toggle maximize" title="Maximize"><Square size={12}/></button><button className="window-close" onClick={() => void getCurrentWindow().close()} aria-label="Close GLASSCORE" title="Close"><X size={14}/></button></div>}</div></header>
-        {quickPanelOpen && <div className="quick-popover glass-panel"><div className="quick-popover-head"><div><span>DESKTOP STATUS</span><strong>{now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</strong></div><button className="icon-button" onClick={() => setQuickPanelOpen(false)} aria-label="Close quick panel"><X size={15}/></button></div><div className="quick-popover-grid"><button onClick={() => { setActive('focus'); setQuickPanelOpen(false); }}><Focus size={16}/>FOCUS TIMER</button><button onClick={() => { setActive('calendar'); setQuickPanelOpen(false); }}><CalendarDays size={16}/>CALENDAR</button><button onClick={() => { setActive('widgets'); setQuickPanelOpen(false); }}><Activity size={16}/>SYSTEM WIDGETS</button><button onClick={() => { setActive('wallpaper'); setQuickPanelOpen(false); }}><Wallpaper size={16}/>WALLPAPER</button></div><div className="quick-popover-foot">{backendReady ? `CPU ${snapshot?.cpu_usage.toFixed(0) ?? '—'}% · RAM ${memoryPercent.toFixed(0)}%` : 'LOCAL SESSION · NATIVE METRICS WHEN RUNNING ON WINDOWS'}</div></div>}
+        {quickPanelOpen && <div className="quick-popover glass-panel"><div className="quick-popover-head"><div><span>DESKTOP STATUS</span><strong>{now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</strong></div><button className="icon-button" onClick={() => setQuickPanelOpen(false)} aria-label="Close quick panel"><X size={15}/></button></div><div className="quick-popover-grid"><button onClick={() => { setActive('focus'); setQuickPanelOpen(false); }}><Focus size={16}/>FOCUS TIMER</button><button onClick={() => { setActive('calendar'); setQuickPanelOpen(false); }}><CalendarDays size={16}/>CALENDAR</button><button onClick={() => { setActive('widgets'); setQuickPanelOpen(false); }}><Activity size={16}/>SYSTEM WIDGETS</button><button onClick={() => { setActive('wallpaper'); setQuickPanelOpen(false); }}><Wallpaper size={16}/>WALLPAPER</button></div><div className="quick-popover-foot">{snapshot ? `CPU ${snapshot.cpu_usage.toFixed(0)}% · RAM ${memoryPercent.toFixed(0)}%` : 'LOCAL SESSION · NATIVE METRICS WHEN RUNNING ON WINDOWS'}</div></div>}
         {noticeOpen && <div className="notice-popover glass-panel"><div className="quick-popover-head"><div><span>NOTIFICATION CENTRE</span><strong>{notices.length ? `${notices.length} local alerts` : 'All clear'}</strong></div><button className="text-action" onClick={() => setNotices([])}>CLEAR ALL</button></div>{notices.length ? notices.slice(0, 8).map((item) => <div className="notice-item" key={item.id}><span className="notice-pip"/><div><strong>{item.title}</strong><small>{item.detail}</small></div><time>{new Date(item.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>) : <div className="notice-empty"><Bell size={19}/><span>No notifications right now.</span></div>}</div>}
+        {paletteOpen && <CommandPalette tools={modules} onNavigate={navigate} onClose={() => setPaletteOpen(false)}/>}
         <section className="content-wrap">
-          <div className="hero-row"><div><div className="eyebrow"><span className="eyebrow-line" /> SYSTEM INTERFACE / 001</div><h1>{active === 'overview' ? <>Your desktop.<br /><em>Your universe.</em></> : <>{current.title}<br /><em>Control layer.</em></>}</h1><p className="hero-copy">A unified command surface for a desktop that feels like yours.<br />Modular by design. Lightweight by default.</p></div><div className="hero-orb"><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-core"><AudioWaveform size={34}/></div><span className="orb-caption">GLASS / CORE</span></div></div>
           {active === 'overview' ? <>
-            <div className="section-heading"><div><span className="section-kicker">LIVE SYSTEM</span><h2>Command overview</h2></div><span className="muted-tag">{backendReady ? 'NATIVE TELEMETRY' : 'LOCAL PREVIEW'}</span></div>
-            <div className="metrics-grid">
-              <Metric icon={Cpu} label="PROCESSOR" value={snapshot ? `${snapshot.cpu_usage.toFixed(0)}%` : '--'} unit={snapshot ? 'TOTAL CPU UTILIZATION' : 'WAITING FOR NATIVE CORE'} foot={snapshot ? 'Refreshed every 3 seconds' : 'Live data appears in desktop mode'} />
-              <Metric icon={Activity} label="MEMORY" value={snapshot ? `${memoryPercent.toFixed(0)}%` : '--'} unit={snapshot ? `${snapshot.memory_used_mb.toLocaleString()} / ${snapshot.memory_total_mb.toLocaleString()} MB` : 'WAITING FOR NATIVE CORE'} foot="System memory in use" />
-              <Metric icon={HardDrive} label="STORAGE" value="--" unit="NOT SAMPLED" foot="Drive polling intentionally disabled" />
-              <Metric icon={Wifi} label="SESSION" value={backendReady ? 'NATIVE' : 'LOCAL'} unit="NO CLOUD REQUIRED" foot="Settings remain on this device" />
-            </div>
-            {telemetryError && <div className="notice telemetry-notice"><ShieldCheck size={17}/><span>{telemetryError}</span></div>}
-            <div className="section-heading modules-heading"><div><span className="section-kicker">YOUR TOOLKIT</span><h2>System modules</h2></div><span className="module-count">{modules.length.toString().padStart(2, '0')} MODULES</span></div>
-            <div className="module-grid">{modules.slice(1).map((item) => { const ItemIcon = item.icon; return <button key={item.id} className="module-card glass-panel" onClick={() => setActive(item.id)}><div className={`module-icon ${item.color}`}><ItemIcon size={19}/></div><div className="module-status">{item.status}</div><h3>{item.title}</h3><p>{item.detail}</p><div className="card-bottom"><span>OPEN MODULE</span><ArrowUpRight size={15}/></div></button>; })}</div>
+            <WorkspaceStudio tools={modules.slice(1)} onNavigate={navigate} pins={pins} togglePin={togglePin}
+              currentScene={currentScene} onScene={scene => void applyScene(scene)} sceneBusy={sceneBusy}
+              connected={backendReady} native={isDesktop()} cpu={snapshot?.cpu_usage ?? null}
+              memory={snapshot ? memoryPercent : null} memoryDetail={snapshot ? `${snapshot.memory_used_mb.toLocaleString()} / ${snapshot.memory_total_mb.toLocaleString()} MB` : ''}
+              lowPower={settings.low_power_mode} focusTime={focusTimeLabel} focusRunning={focusRunning}
+              completed={focusTasks.filter(task => task.done).length} tasks={focusTasks.length} now={now}/>
+            {telemetryError && <div role="status" className="notice telemetry-notice"><ShieldCheck size={17}/><span>{telemetryError}</span></div>}
           </> : <>
-            <div className="section-heading"><div><span className="section-kicker">MODULE / {current.status}</span><h2>{current.title}</h2></div><span className="muted-tag">{current.status}</span></div>
-            <div className="module-detail glass-panel"><div className={`detail-icon ${current.color}`}><Icon size={28}/></div><div><h2>{current.title}</h2><p>{current.detail}. {active === 'widgets' ? 'Build and preview lightweight panels using local system information.' : active === 'focus' ? 'Plan small tasks and run a local focus timer without accounts or cloud services.' : active === 'calendar' ? 'A live device-local clock and calendar, with no fabricated events or weather.' : active === 'clipboard' ? 'Capture and reuse text only when you explicitly request it. No background clipboard monitoring.' : active === 'quick' ? 'Jump directly to the most-used GLASSCORE modules and controls.' : 'GLASSCORE keeps system-changing features disabled until their native implementation and rollback path are ready.'}</p></div></div>
+            <div className="studio-module-kicker">WORKSPACE / {current.title.toUpperCase()} <span>{backendReady ? 'NATIVE MODE' : 'LOCAL PREVIEW'}</span></div>
+            <div className="module-detail studio-module-header"><div className={`detail-icon ${current.color}`}><Icon size={28}/></div><div><h2>{current.title}</h2><p>{current.detail}. {active === 'widgets' ? 'Build and preview lightweight panels using local system information.' : active === 'focus' ? 'Plan small tasks and run a local focus timer without accounts or cloud services.' : active === 'calendar' ? 'A live device-local clock and calendar, with no fabricated events or weather.' : active === 'clipboard' ? 'Capture and reuse text only when you explicitly request it. No background clipboard monitoring.' : active === 'quick' ? 'Jump directly to the most-used GLASSCORE modules and controls.' : 'GLASSCORE keeps system-changing features disabled until their native implementation and rollback path are ready.'}</p></div></div>
             {active === 'focus' && <div className="settings-card glass-panel focus-hub"><div className="focus-hub-grid"><section className="focus-timer-card"><div className="focus-card-kicker"><Focus size={14}/> FOCUS SESSION</div><div className="focus-clock">{focusTimeLabel}</div><div className="focus-progress"><span style={{ width: `${Math.max(0, Math.min(100, focusSeconds / (focusDuration * 60) * 100))}%` }}/></div><div className="timer-presets">{[15, 25, 45, 60].map((minutes) => <button key={minutes} className={focusDuration === minutes ? 'selected' : ''} onClick={() => setTimerPreset(minutes)}>{minutes} MIN</button>)}</div><div className="timer-controls"><button className="primary-action" onClick={() => { if (focusSeconds === 0) setFocusSeconds(focusDuration * 60); setFocusRunning((value) => !value); }}><span>{focusRunning ? <Pause size={14}/> : <Play size={14}/>}</span>{focusRunning ? 'PAUSE SESSION' : 'START FOCUS'}</button><button className="secondary-action" onClick={() => setTimerPreset(focusDuration)} aria-label="Reset focus timer"><RotateCcw size={14}/> RESET</button></div><p className="focus-note">A local timer only. It does not block apps, change power plans or run in the background after GLASSCORE exits.</p></section><section className="task-card"><div className="task-card-head"><div><span className="section-kicker">PERSONAL WORKFLOW</span><h3>Task list</h3></div><span className="task-count">{focusTasks.filter((item) => !item.done).length} OPEN</span></div><form className="task-add" onSubmit={(event) => { event.preventDefault(); addTask(); }}><input value={newTask} onChange={(event) => setNewTask(event.target.value)} placeholder="Add a task for this session…" aria-label="New task" maxLength={120}/><button type="submit" disabled={!newTask.trim()} aria-label="Add task"><Plus size={16}/></button></form><div className="task-list">{focusTasks.length ? focusTasks.map((item) => <div className={`task-row ${item.done ? 'done' : ''}`} key={item.id}><button className="task-check" onClick={() => setTaskDone(item.id, !item.done)} aria-label={item.done ? 'Mark task incomplete' : 'Complete task'}>{item.done ? <Check size={13}/> : <Circle size={13}/>}</button><span>{item.title}</span><button className="task-delete" onClick={() => setFocusTasks((items) => items.filter((task) => task.id !== item.id))} aria-label="Delete task"><Trash2 size={13}/></button></div>) : <div className="task-empty">Your list is clear. Add one small task to get started.</div>}</div><div className="task-foot"><span>{focusTasks.filter((item) => item.done).length} COMPLETED</span><button onClick={() => setFocusTasks((items) => items.filter((item) => !item.done))} disabled={!focusTasks.some((item) => item.done)}>CLEAR COMPLETED</button></div></section></div><div className="notice"><ShieldCheck size={16}/><span>Tasks and timer preferences are stored locally in this app profile. No account, cloud sync or third-party service is used.</span></div></div>}
             {active === 'calendar' && <div className="settings-card glass-panel calendar-hub"><div className="calendar-overview"><div className="calendar-time"><span className="section-kicker">LOCAL TIME</span><strong>{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</strong><small>{now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</small></div><div className="calendar-date-badge"><span>{now.toLocaleDateString([], { month: 'short' }).toUpperCase()}</span><strong>{now.getDate().toString().padStart(2, '0')}</strong><small>{now.toLocaleDateString([], { weekday: 'long' }).toUpperCase()}</small></div></div><div className="calendar-month-head"><div><span className="section-kicker">DATE MATRIX</span><h3>{now.toLocaleDateString([], { month: 'long', year: 'numeric' })}</h3></div><span className="muted-tag">DEVICE LOCAL</span></div><div className="calendar-grid">{['SUN','MON','TUE','WED','THU','FRI','SAT'].map((day) => <span className="calendar-weekday" key={day}>{day}</span>)}{Array.from({ length: new Date(now.getFullYear(), now.getMonth(), 1).getDay() }, (_, index) => <span className="calendar-blank" key={`blank-${index}`}/>)}{Array.from({ length: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() }, (_, index) => <span className={`calendar-day ${index + 1 === now.getDate() ? 'today' : ''}`} key={index + 1}>{index + 1}</span>)}</div><div className="notice"><CalendarDays size={16}/><span>Calendar dates are calculated from your device clock. External calendar sync and weather services are not enabled, so GLASSCORE does not fabricate appointments or forecasts.</span></div></div>}
             {active === 'clipboard' && <div className="settings-card glass-panel clipboard-hub"><div className="clipboard-toolbar"><div><h3>Clipboard Vault</h3><p>Capture text from your clipboard only when you press the button.</p></div><button className="primary-action" onClick={() => void captureClipboard()}><Clipboard size={14}/> CAPTURE CLIPBOARD</button></div><div className="notice"><ShieldCheck size={16}/><span>{clipboardStatus} GLASSCORE never installs a background clipboard watcher.</span></div><div className="clipboard-list">{clipboardEntries.length ? clipboardEntries.map((item) => <div className="clipboard-entry" key={item.id}><div><p>{item.text}</p><small>{new Date(item.time).toLocaleString()}</small></div><button className="secondary-action" onClick={() => void copyClipboardEntry(item.text)}><Copy size={13}/> COPY</button></div>) : <div className="task-empty clipboard-empty"><Clipboard size={22}/><strong>No captured items</strong><span>Capture a text item to keep a local copy here.</span></div>}</div><div className="task-foot"><span>{clipboardEntries.length} / 30 ITEMS STORED</span><button onClick={clearClipboard} disabled={!clipboardEntries.length}>CLEAR VAULT</button></div></div>}
@@ -432,15 +457,12 @@ function MainApp() {
           </>}
           <footer className="footer"><span>GLASSCORE <b>///</b> DESKTOP CONTROL SYSTEM</span><span>DESIGNED FOR FOCUS <i>·</i> ENGINEERED FOR CONTROL</span></footer>
         </section>
-        {!launcherFocusMode && <nav className="glasscore-dock" aria-label="Quick navigation">{[{ id: 'overview', icon: Grid2X2, label: 'Home' }, { id: 'launcher', icon: Command, label: 'Launch' }, { id: 'focus', icon: Focus, label: 'Focus' }, { id: 'calendar', icon: CalendarDays, label: 'Time' }, { id: 'clipboard', icon: Clipboard, label: 'Clipboard' }, { id: 'quick', icon: Zap, label: 'Actions' }].map((item) => { const DockIcon = item.icon; return <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => setActive(item.id)} title={item.label} aria-label={item.label}><DockIcon size={17}/><span>{item.label}</span></button>; })}</nav>}
+        {!launcherFocusMode && <nav className="glasscore-dock" aria-label="Quick navigation">{[{ id: 'overview', icon: Grid2X2, label: 'Home' }, { id: 'launcher', icon: Command, label: 'Launch' }, { id: 'focus', icon: Focus, label: 'Focus' }, { id: 'calendar', icon: CalendarDays, label: 'Time' }, { id: 'clipboard', icon: Clipboard, label: 'Clipboard' }, { id: 'quick', icon: Zap, label: 'Actions' }].map((item) => { const DockIcon = item.icon; return <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => navigate(item.id)} title={item.label} aria-label={item.label}><DockIcon size={17}/><span>{item.label}</span></button>; })}</nav>}
       </main>
     </div>
   );
 }
 
-function Metric({ icon: Icon, label, value, unit, foot }: { icon: typeof Cpu; label: string; value: string; unit: string; foot: string }) {
-  return <div className="metric-card glass-panel"><div className="metric-top"><span>{label}</span><Icon size={16}/></div><div className="metric-value">{value}</div><div className="metric-unit">{unit}</div><div className="metric-foot">{foot}</div></div>;
-}
 function DesktopWidgetOverlay() {
   const [settings, setSettings] = useState<Settings>(defaults);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -452,9 +474,10 @@ function DesktopWidgetOverlay() {
     let alive = true;
     const refresh = async () => {
       try {
-        const [saved, metrics] = await Promise.all([invoke<Settings>('get_settings'), invoke<Snapshot>('get_system_snapshot')]);
+        const saved = await invoke<Settings>('get_settings');
+        const metrics = saved.widget_system ? await invoke<Snapshot>('get_system_snapshot') : null;
         if (alive) { setSettings(saved); setSnapshot(metrics); setLoadError(''); }
-      } catch { if (alive) setLoadError('Waiting for GLASSCORE native services…'); }
+      } catch { if (alive) { setSnapshot(null); setLoadError('Waiting for GLASSCORE native services…'); } }
     };
     void refresh();
     const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
@@ -480,7 +503,7 @@ function DesktopWidgetOverlay() {
 }
 
 function SettingToggle({ title, description, enabled, onChange }: { title: string; description: string; enabled: boolean; onChange: (value: boolean) => void }) {
-  return <div className="setting-row"><div><strong>{title}</strong><p>{description}</p></div><button className={`switch ${enabled ? 'on' : ''}`} role="switch" aria-checked={enabled} onClick={() => onChange(!enabled)}><span/></button></div>;
+  return <div className="setting-row"><div><strong>{title}</strong><p>{description}</p></div><button className={`switch ${enabled ? 'on' : ''}`} role="switch" aria-label={title} aria-checked={enabled} onClick={() => onChange(!enabled)}><span/></button></div>;
 }
 function SaveStatus({ saved }: { saved: boolean }) { return <p className="save-status" aria-live="polite">{saved ? '✓ Preferences saved locally' : 'Changes save automatically'}</p>; }
 
