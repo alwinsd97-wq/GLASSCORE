@@ -40,7 +40,7 @@ const skins: { id: Skin; name: string; note: string }[] = [
   { id: 'nothing', name: 'Nothing', note: 'Minimal monochrome with red signal' },
   { id: 'matte', name: 'Matte', note: 'Flat dark surfaces, low glare' },
 ];
-const defaults: Settings = { low_power_mode: false, glass_effects: true, launch_on_startup: false, minimize_to_tray: false, accent_color: 'cyan', widget_clock: true, widget_date: true, widget_system: true };
+const defaults: Settings = { low_power_mode: false, glass_effects: true, launch_on_startup: false, minimize_to_tray: false, accent_color: 'violet', widget_clock: true, widget_date: true, widget_system: true };
 const accents = [{ id: 'cyan', name: 'Cyber cyan', hex: '#66e8ff' }, { id: 'violet', name: 'Neon violet', hex: '#b69cff' }, { id: 'rose', name: 'Laser rose', hex: '#ff82b7' }, { id: 'amber', name: 'Ion amber', hex: '#ffc36e' }];
 const modules: Module[] = [
   { id: 'overview', title: 'Overview', detail: 'Your desktop command centre', icon: Grid2X2, status: 'LIVE', color: 'cyan' },
@@ -125,6 +125,26 @@ function MainApp() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   const Icon = current.icon;
+  const activeAccent = accents.find(a => a.id === settings.accent_color)?.hex ?? '#b69cff';
+  useEffect(() => {
+    const content = document.querySelector<HTMLElement>('.main-area .content-wrap');
+    const toolbar = document.querySelector<HTMLElement>('.main-area .topbar');
+    if (!content || !toolbar) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const range = content.scrollHeight - content.clientHeight;
+      const progress = range > 0 ? Math.min(1, content.scrollTop / range) : 0;
+      toolbar.style.setProperty('--workspace-progress', String(progress));
+      toolbar.dataset.scrolled = content.scrollTop > 5 ? 'true' : 'false';
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    content.addEventListener('scroll', queue, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(queue);
+    ro?.observe(content); if (content.firstElementChild) ro?.observe(content.firstElementChild);
+    queue();
+    return () => { content.removeEventListener('scroll', queue); ro?.disconnect(); cancelAnimationFrame(frame); };
+  }, [active]);
 
   useEffect(() => {
     if (!isDesktop()) return;
@@ -416,7 +436,7 @@ function MainApp() {
   const memoryPercent = snapshot && snapshot.memory_total_mb > 0 ? (snapshot.memory_used_mb / snapshot.memory_total_mb) * 100 : 0;
 
   return (
-    <div data-skin={skin} className={`app-shell ${settings.low_power_mode ? 'low-power' : ''} ${!settings.glass_effects ? 'no-glass' : ''} ${launcherFocusMode && active === 'launcher' ? 'launcher-focus-mode' : ''}`} style={{ '--cyan': accents.find((a) => a.id === settings.accent_color)?.hex ?? '#66e8ff' } as CSSProperties}>
+    <div data-skin={skin} className={`app-shell ${settings.low_power_mode ? 'low-power' : ''} ${!settings.glass_effects ? 'no-glass' : ''} ${launcherFocusMode && active === 'launcher' ? 'launcher-focus-mode' : ''}`} style={{ '--cyan': activeAccent } as CSSProperties}>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <aside className="sidebar glass-panel">
         <div className="brand-lockup"><div className="brand-mark"><AudioWaveform size={22} /></div><div><div className="brand-name">GLASS<span>CORE</span></div><div className="brand-version">DESKTOP SYSTEM / 1.11.0</div></div></div>
@@ -436,7 +456,7 @@ function MainApp() {
               currentScene={currentScene} onScene={scene => void applyScene(scene)} sceneBusy={sceneBusy}
               connected={backendReady} native={isDesktop()} cpu={snapshot?.cpu_usage ?? null}
               memory={snapshot ? memoryPercent : null} memoryDetail={snapshot ? `${snapshot.memory_used_mb.toLocaleString()} / ${snapshot.memory_total_mb.toLocaleString()} MB` : ''}
-              lowPower={settings.low_power_mode} focusTime={focusTimeLabel} focusRunning={focusRunning}
+              lowPower={settings.low_power_mode} accent={activeAccent} glassEffects={settings.glass_effects} focusTime={focusTimeLabel} focusRunning={focusRunning}
               completed={focusTasks.filter(task => task.done).length} tasks={focusTasks.length} now={now}/>
             {telemetryError && <div role="status" className="notice telemetry-notice"><ShieldCheck size={17}/><span>{telemetryError}</span></div>}
           </> : <>

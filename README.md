@@ -19,7 +19,7 @@ The application source is in this repository:
 
 ## Review build: 1.11.0
 
-The next release candidate adds an editorial Workspace Studio, three one-click app appearance scenes, five persistent favorite tool shortcuts, a keyboard-first command palette, and compact module pages. It also reduces CPU/RAM polling in low-power mode and fixes floating-widget versus main-window close behavior.
+The next release candidate adds an editorial Workspace Studio, a responsive 12-column editorial grid, a restrained single active accent, an on-demand WebGL light field (static CSS fallback), three one-click app appearance scenes, five persistent favorite tool shortcuts, a keyboard-first command palette, and compact module pages. It also reduces CPU/RAM polling in low-power mode and fixes floating-widget versus main-window close behavior.
 
 **Quick start for contributors:** download a Windows installer from a successful [GitHub Actions build](https://github.com/alwinsd97-wq/GLASSCORE/actions) (sign into GitHub; artifacts are retained for 14 days) or build from source below. This review branch is not a published stable release. The previous stable source remains 1.10.2 on main until reviewed.
 

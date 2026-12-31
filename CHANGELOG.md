@@ -3,6 +3,7 @@
 ## 1.11.0 — Workspace Studio (review)
 
 - Replaced the metrics-first Overview with a task-first studio, original code-drawn glass artwork, functional entry points and real local status.
+- Added an optional low-cost WebGL hero, one active accent, 12-column layout, staggered scroll reveals, reading-progress indicator and keyboard/motion safeguards.
 - Added three reversible app appearance scenes, persistent favorites and Ctrl/Cmd+K command search.
 - Gave existing modules compact headers, readable controls, keyboard affordances and a reserved dock area.
 - Corrected elapsed-time focus timer handling, stale telemetry, low-power polling and native floating-widget versus main-window close behavior.
